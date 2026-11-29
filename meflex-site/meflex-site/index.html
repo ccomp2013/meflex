@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="meflex-sw" content="sw.js">
-<meta name="meflex-version" content="120952fb44e4">
+<meta name="meflex-version" content="a60f72d37472">
 <meta name="meflex-voice" content="voice/">
 <title>MeFlex</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -3264,7 +3264,7 @@ $('testSound').onclick = () => { Sound.unlock(); Sound.chime('start'); if (prefs
 
 document.addEventListener('keydown', (e) => {
 if ($('player').hidden || !sheet.hidden || !$('leaveSheet').hidden) return;
-if (e.key === ' ') { e.preventDefault(); $('playBtn').click(); }
+if (e.key === ' ') { if (e.target.closest('input, button, select, textarea, summary, [role="switch"], [role="button"]')) return; e.preventDefault(); $('playBtn').click(); }
 else if (e.key === 'ArrowRight') $('nextBtn').click();
 else if (e.key === 'ArrowLeft') $('prevBtn').click();
 else if (e.key === 'Escape') closePlayer();
