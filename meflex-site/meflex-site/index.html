@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="meflex-sw" content="sw.js">
-<meta name="meflex-version" content="a60f72d37472">
+<meta name="meflex-version" content="a9409dea2ae2">
 <meta name="meflex-voice" content="voice/">
 <title>MeFlex</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -2366,7 +2366,7 @@ const f = LIST_FROM && document.querySelector(`#explore [data-${LIST_FROM.kind =
 
 const ladderSteps = (id) => ROUTINES.filter(r => r.ladder === id).sort((a, b) => a.step - b.step);
 function ladderProgress(id) {
-const steps = ladderSteps(id), had = new Set(histGet().map(h => h && h.id));
+const steps = ladderSteps(id), had = new Set(histGet().filter(histComplete).map(h => h.id));
 const done = steps.map(r => had.has(r.id)), next = done.indexOf(false);
 return { steps, done, next: next < 0 ? null : next + 1, all: next < 0 };
 }
@@ -2400,7 +2400,7 @@ $('ladderBack').onclick = () => { renderExplore(); show('explore'); };
 
 function seriesProgress(id) {
 const s = SERIES.find(x => x.id === id); if (!s) return { s: null, done: 0, total: 0, all: false, next: null };
-const h = histGet().filter(x => x && x.id && Number.isFinite(x.at)).slice().reverse().sort((a, b) => a.at - b.at);
+const h = histGet().filter(histComplete).reverse().sort((a, b) => a.at - b.at);
 let n = 0; for (const x of h) { if (n < s.days.length && x.id === s.days[n]) n++; }
 return { s, done: n, total: s.days.length, all: n >= s.days.length, next: n >= s.days.length ? null : n + 1 };
 }
@@ -2456,9 +2456,12 @@ let v = []; try { v = raw ? JSON.parse(raw) : []; } catch (e) {}
 const list = Array.isArray(v) ? v.filter(histOk).map(x => ({ ...x, title: typeof x.title === 'string' ? x.title : '' })) : [];
 HIST_CACHE = { raw, list }; return list.slice();
 }
-function recordSession(r, secs) {
+const histComplete = (x) => x.partial !== true;
+function recordSession(r, secs, partial) {
 const h = histGet();
-h.unshift({ id: r.id, title: r.title, at: Date.now(), secs: Math.round(secs) });
+const session = { id: r.id, title: r.title, at: Date.now(), secs: Math.round(secs) };
+if (partial) session.partial = true;
+h.unshift(session);
 return storeTry(HIST_KEY, h.slice(0, 1000));
 }
 function dayLabel(d) {
@@ -3028,19 +3031,21 @@ keepAwake(on);
 render();
 }
 function finish(keepEndChime, early) {
+if (P.recorded) return;
 const now = Date.now();
 if (P.running && P.phase === 'hold') { const e = Math.min(now, P.endAt); P.active += e - P.runFrom; heldStep(P.i, e - P.runFrom); }
 P.running = false; cancelAnimationFrame(P.raf); keepAwake(false); coachStop();
 if (!keepEndChime) Sound.stopAll();
 const secs = Math.min(P.active / 1000, secsOf(cur.items));
-const saved = secs >= 10 && !P.recorded;
-let stored = true; if (saved) { P.recorded = true; stored = recordSession(cur.r, secs); }
-if (saved && !early && !cur.r.youth && !cur.r.custom) Analytics.track('routine_completed', { routine_id: cur.r.id, duration_seconds: Math.round(secs) });
+const kept = secs >= 10;
+P.recorded = true;
+const saved = kept && recordSession(cur.r, secs, early);
+if (kept && !early && !cur.r.youth && !cur.r.custom) Analytics.track('routine_completed', { routine_id: cur.r.id, duration_seconds: Math.round(secs) });
 $('doneTitle').textContent = `${fmtTotal(secs)} done`; $('doneText').textContent = cur.r.title;
-$('doneSaved').textContent = !saved ? 'Under 10 seconds, so not saved to history.' : stored ? '' : 'Couldn’t save to your history on this device right now; its storage may be full.';
+$('doneSaved').textContent = saved ? '' : kept ? 'Couldn’t save to History.' : 'Under 10 seconds, so not saved to history.';
 renderDone(saved, P.held.size, cur.items.length);
 Platform.haptic('finish');
-if (saved && stored) reviewHook();
+if (saved) reviewHook();
 show('done');
 }
 const COACH_WPS = 2.2, COACH_GAP_S = 0.5, COACH_END_S = 4, NAME_WPS = 2.6;
@@ -3109,7 +3114,7 @@ if (P.running && Date.now() >= P.endAt) { catchUp(Date.now()); if (current !== '
 const was = P.running; setRunning(false);
 const secs = Math.min(P.active / 1000, secsOf(cur.items));
 if (secs < 10 || P.recorded) { leaveNow(); return; }
-LEAVE_WAS = was; $('leaveText').textContent = `Your ${fmtTotal(secs)} are saved.`; $('leaveSheet').hidden = false; $('leaveKeep').focus();
+LEAVE_WAS = was; $('leaveText').textContent = `You stretched for ${fmtTotal(secs)}.`; $('leaveSheet').hidden = false; $('leaveKeep').focus();
 }
 $('leaveKeep').onclick = () => { $('leaveSheet').hidden = true; syncSheetInert(); if (LEAVE_WAS) setRunning(true); };
 $('leaveEnd').onclick = () => { $('leaveSheet').hidden = true; syncSheetInert(); trackAbandon(); finish(false, true); };
@@ -3136,7 +3141,7 @@ $('doneStreak').innerHTML = streakTitle(s); $('doneStreakSub').textContent = '';
 $('doneFlame').classList.toggle('lit', s.current > 0);
 renderDoneAsk(saved);
 const first = saved && h.length === 1, left = Math.max(0, goal - w.doneDays);
-$('doneToGo').hidden = !(first && left > 0); $('doneToGo').textContent = left > 0 ? `${left} to go this week` : '';
+$('doneToGo').hidden = !(first && left > 0); $('doneToGo').textContent = $('doneToGo').hidden ? '' : `${left} to go this week`;
 SHARE_CARD = { minutes: fmtTotal(Math.min(P.active / 1000, secsOf(its))), areas: [...new Set(its.flatMap(it => it.st.areas))].slice(0, 3).map(a => (AREAS.find(x => x.id === a) || { name: a }).name).join(', '), streak: s.current };
 $('doneShare').hidden = !(saved && navigator.share && navigator.canShare);
 }
@@ -3506,7 +3511,7 @@ const list = [...h].sort((a, b) => b.at - a.at);
 $('allHead').textContent = `All sessions (${list.length})`;
 $('allList').innerHTML = list.map(x => { const d = new Date(x.at), r = R(x.id);
 const date = d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) }) + ', ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-return `<li><button ${r ? `data-routine="${r.id}"` : 'disabled'} aria-label="${esc(x.title)}${r && needsPlus(r.id) ? ', Plus' : ''}, ${esc(date)}, ${fmtTotal(x.secs)} stretched"><span class="al"><span class="an">${esc(x.title)}${r ? plusTag(r.id) : ''}</span><span class="ad">${date}</span></span><span class="at">${fmtTotal(x.secs)}</span></button></li>`; }).join('');
+return `<li><button ${r ? `data-routine="${r.id}"` : 'disabled'} aria-label="${esc(x.title)}${r && needsPlus(r.id) ? ', Plus' : ''}, ${esc(date)}, ${fmtTotal(x.secs)} stretched${histComplete(x) ? '' : ', partial session'}"><span class="al"><span class="an">${esc(x.title)}${r ? plusTag(r.id) : ''}</span><span class="ad">${date}</span></span><span class="at">${fmtTotal(x.secs)}${histComplete(x) ? '' : ', partial'}</span></button></li>`; }).join('');
 }
 
 const CAL = { y: null, m: null, sel: null };
@@ -3514,7 +3519,7 @@ function histRow(x) {
 const r = R(x.id), cover = r ? art(BY_ID[r.items[0][0]]) : '';
 const tm = new Date(x.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 return `<li><button class="row" ${r ? `data-routine="${r.id}"` : 'disabled'}><span class="thumb" aria-hidden="true">${cover}</span>
-    <span class="label"><span class="n">${esc(x.title)}${r ? plusTag(r.id) : ''}</span><span class="sub">${tm}, ${fmtTotal(x.secs)}</span></span>${r ? CHEV : ''}</button></li>`;
+    <span class="label"><span class="n">${esc(x.title)}${r ? plusTag(r.id) : ''}</span><span class="sub">${tm}, ${fmtTotal(x.secs)}${histComplete(x) ? '' : ', partial session'}</span></span>${r ? CHEV : ''}</button></li>`;
 }
 function meterMessage(m) {
 if (m.score >= TARGET) return 'On target.';
@@ -4003,7 +4008,7 @@ return isObj(v) && Object.keys(v).every(k => own(SOUND_DEFAULTS, k) && (k === 'c
 : typeof SOUND_DEFAULTS[k] === 'boolean' ? typeof v[k] === 'boolean' : isNum(v[k]) && v[k] >= 0 && v[k] <= 1));
 }
 const BK_CHECK = {
-'meflex.history': (v) => Array.isArray(v) && v.length <= 1000 && v.every(x => isObj(x) && isStr(x.id, 80) && isStr(x.title, 120) && bkAtOk(x.at) && isNum(x.secs) && x.secs >= 0 && x.secs <= 86400 && Object.keys(x).every(k => ['id', 'title', 'at', 'secs'].includes(k))),
+'meflex.history': (v) => Array.isArray(v) && v.length <= 1000 && v.every(x => isObj(x) && isStr(x.id, 80) && isStr(x.title, 120) && bkAtOk(x.at) && isNum(x.secs) && x.secs >= 0 && x.secs <= 86400 && Object.keys(x).every(k => k === 'partial' ? typeof x.partial === 'boolean' : ['id', 'title', 'at', 'secs'].includes(k))),
 'meflex.mine': (v) => Array.isArray(v) && v.length <= 500 && v.every(x => isObj(x) && isStr(x.id, 40) && /^my-[a-z0-9]+$/.test(x.id) && isStr(x.name, 120) && Array.isArray(x.items) && x.items.length <= 50 && x.items.every(i => isStr(i, 40)) && (x.created === undefined || isNum(x.created)) && (x.edited === undefined || isNum(x.edited)) && Object.keys(x).every(k => ['id', 'name', 'items', 'created', 'edited'].includes(k))),
 'meflex.saved': (v) => Array.isArray(v) && v.length <= 1000 && v.every(x => isObj(x) && isStr(x.id, 80) && bkAtOk(x.at) && Object.keys(x).every(k => ['id', 'at'].includes(k))),
 'meflex.look': (v) => flatObj(v, isPrim),
@@ -4258,7 +4263,7 @@ store.set(PLAN_KEY, p); return p;
 function planRec(id) { const r = R(id); if (!hasRoutineAnswers()) { const sp = skipPlan(r); return { r, plan: sp && !sp.drop ? sp : null, why: r.why || catOf(r).blurb }; }
 const p = tailorPrefs(), t = tailor(r, p); return { r, plan: t, why: whyLine(t, p) }; }
 const planActive = (p, now = Date.now()) => !!p && !p.dismissed && now < p.start + PLAN_DAYS * 864e5;
-function planDone(p) { const h = histGet(); return p.ids.map(id => h.some(x => x.id === id && x.at >= p.start)); }
+function planDone(p) { const h = histGet(); return p.ids.map(id => h.some(x => histComplete(x) && x.id === id && x.at >= p.start)); }
 let PLAN_RECS = [];
 function renderPlan() {
 const box = $('homePlan'); if (!box) return;
