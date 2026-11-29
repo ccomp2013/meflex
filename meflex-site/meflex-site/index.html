@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="meflex-sw" content="sw.js">
-<meta name="meflex-version" content="b8100e414cfc">
+<meta name="meflex-version" content="41240311c825">
 <meta name="meflex-voice" content="voice/">
 <title>MeFlex</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -418,6 +418,8 @@ padding: 6px max(16px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area
 .card.compact .n { font-size: var(--fs-body); }
 .card.compact .why { margin-top: var(--sp1); font-size: var(--fs-label); }
 .card.compact .whylabel { display: none; }
+.primary .card .why, #player .cue { display: none; }
+.mhow summary { cursor: pointer; } .mhow[open] summary { margin-bottom: 4px; }
 .textlink { display: inline-flex; align-items: center; gap: var(--sp1); min-height: var(--tap); margin-top: var(--sp3); color: var(--accent); font-weight: 600; font-size: var(--fs-small); }
 .textlink .chev { stroke: var(--accent); }
 .title, #routine h1 { font-size: var(--fs-title); letter-spacing: -0.5px; }
@@ -508,6 +510,15 @@ html, body, button, a, input, label, select, textarea, summary { touch-action: m
 .donecard .wdot.today i { box-shadow: 0 0 0 2px var(--raised), 0 0 0 3.5px var(--ink); }
 #done { overflow-y: auto; justify-content: flex-start; }
 .donewrap { margin: auto 0; width: 100%; max-width: 360px; align-self: center; display: flex; flex-direction: column; align-items: center; gap: 10px; padding-block: var(--sp4); }
+.donefb, .doneask { width: 100%; display: grid; gap: var(--sp2); margin-top: var(--sp3); text-align: left; }
+.fbrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp2); }
+.fbrow button { min-height: 52px; padding: 6px 4px; border-radius: var(--r-card); border: 1.5px solid var(--line); background: var(--raised); color: var(--ink); font-size: calc(15px * var(--ts, 1)); font-weight: 600; }
+.fbrow button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.fbrow button:disabled { opacity: .55; }
+.donefb .chip { justify-self: start; } .fbpick { display: flex; flex-wrap: wrap; gap: var(--sp2); }
+.fbpick button { min-height: 44px; padding: 0 12px; border-radius: 22px; border: 1.5px solid var(--line); background: var(--raised); color: var(--ink); font-size: calc(14px * var(--ts, 1)); }
+.doneask { padding: var(--sp3); background: var(--raised); border-radius: var(--r-card); }
+.remrow { display: flex; align-items: center; gap: var(--sp2); } .remrow input { min-height: 44px; flex: none; font-size: 16px; } .remrow .cta, .remrow .ghost { flex: 1; min-height: 44px; margin: 0; }
 .donecard { width: 100%; background: var(--raised); border-radius: var(--r-card); padding: var(--sp4); display: grid; gap: var(--sp3); text-align: left; margin-top: var(--sp2); }
 .donestats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp3); }
 .donestats div { display: grid; }
@@ -519,8 +530,6 @@ html, body, button, a, input, label, select, textarea, summary { touch-action: m
 #done .streaktitle b { font-size: var(--fs-h2); }
 #done .streaksub { font-size: var(--fs-xs); line-height: 1.4; }
 .donecard .wdots { margin-top: 0; }
-#done .addweek { display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: var(--accent); border-color: var(--accent); }
-#done .addweek svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 #done .addmsg { font-size: var(--fs-xs); min-height: 0; }
 #done .addmsg:empty { display: none; }
 .tiles { list-style: none; margin: var(--sp4) 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp2); }
@@ -681,7 +690,7 @@ body { position: fixed; top: 0; left: 0; right: 0; height: 100%; height: 100dvh;
       <p class="lede" id="homeDate"></p>
       <div class="wdots home" id="homeDots" role="img" data-private></div>
     </header>
-    <h2 class="sec" id="recHead">Recommended</h2>
+    <h2 class="sec sr" id="recHead">Recommended</h2>
     <div class="primary" id="recPrimary"></div>
     <button class="progstrip" id="homeProgress" data-private></button>
     <section class="hometip planbox" id="homePlan" aria-labelledby="planHead" data-private hidden>
@@ -794,8 +803,8 @@ body { position: fixed; top: 0; left: 0; right: 0; height: 100%; height: 100dvh;
 </section>
 <section class="screen tabbed" id="library" hidden>
   <div class="scroll">
-    <h1 class="title">Library</h1><p class="lede">Every exercise in MeFlex. Tap one for how to do it.</p>
-    <button class="cta createbtn" id="libCreate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create your own routine</button>
+    <h1 class="title">Library</h1>
+    <button class="cta createbtn" id="libCreate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create routine</button>
     <div class="libnote" data-private><p class="libmsg" id="libMsg" role="status" aria-live="polite"></p><button class="textbtn" id="libUndo" hidden>Undo</button></div>
     <h2 class="sec" id="mineHead" hidden>My routines</h2><ul class="rows" id="mineList" data-private aria-labelledby="mineHead"></ul>
     <div class="filters">
@@ -803,7 +812,7 @@ body { position: fixed; top: 0; left: 0; right: 0; height: 100%; height: 100dvh;
       <div class="fgroup" role="group" aria-label="Difficulty" id="fLevel"></div>
     </div>
     <p class="count" id="libCount" aria-live="polite"></p>
-    <div id="libBody"></div>
+    <div id="libBody" data-list></div>
   </div>
 </section>
 
@@ -824,7 +833,7 @@ body { position: fixed; top: 0; left: 0; right: 0; height: 100%; height: 100dvh;
           <circle cx="50" cy="50" r="42" class="mfill" id="mRing" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="1000"/>
           <line x1="50" y1="2" x2="50" y2="15" class="mmark" transform="rotate(54 50 50)"/>
         </svg><span class="mpct" id="mPct"></span></div>
-        <div class="mtext"><b>Consistency</b><span class="mtarget">90% target</span><p id="mMsg"></p><p class="mini" id="mHow"></p></div>
+        <div class="mtext"><b>Consistency</b><span class="mtarget">90% target</span><p id="mMsg"></p><details class="mhow"><summary class="mini">How it’s counted</summary><p class="mini" id="mHow"></p></details></div>
       </div>
       <div class="cal">
         <div class="calhead"><button class="icon" id="calPrev" aria-label="Previous month"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="calMonth"></b><button class="icon" id="calNext" aria-label="Next month"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
@@ -875,7 +884,6 @@ body { position: fixed; top: 0; left: 0; right: 0; height: 100%; height: 100dvh;
     <h1 class="title">Settings</h1>
     <h2 class="sec" id="avHead">Profile icon</h2>
     <div class="avatars" id="setAvatar" role="radiogroup" aria-labelledby="avHead" data-private></div>
-    <p class="note">Shown on Home. Kept only on this device.</p>
     <h2 class="sec">Sound</h2><div class="group" id="setSound"></div>
     <p class="note">Release a slider to hear that sound. These are the same switches as the speaker button in the player.</p>
     <section id="textSec" aria-labelledby="textLabel" data-web-only>
@@ -961,7 +969,7 @@ body { position: fixed; top: 0; left: 0; right: 0; height: 100%; height: 100dvh;
     <h1 id="rTitle" data-private></h1>
     <p class="desc" id="rDesc"></p>
     <p class="needs" id="rNeeds" hidden></p>
-    <p class="note healthline" id="rHealth" hidden>General guidance, not medical advice. If you’re pregnant, injured or unsure, check with a doctor first.</p>
+    <p class="note healthline" id="rHealth" data-safety hidden>General guidance, not medical advice. If you’re pregnant, injured or unsure, check with a doctor first.</p>
     <button class="ghost editbtn" id="rEdit" aria-label="Edit this routine" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4z"/></svg>Edit</button>
     <button class="ghost editbtn" id="rCustomize" aria-label="Customize a copy of this routine" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h3M12 17h7"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Customize</button>
     <p class="rwhy" id="rWhy" data-private hidden></p>
@@ -1026,8 +1034,8 @@ body { position: fixed; top: 0; left: 0; right: 0; height: 100%; height: 100dvh;
   <div class="panel" role="dialog" aria-label="Sound">
     <div class="grab"></div>
     <h2>Sound</h2>
-    <label class="opt" for="opt-chime"><span>Chime<small>At the start and end of each stretch</small></span><input type="checkbox" id="opt-chime" role="switch"></label>
-    <label class="opt" for="opt-tick"><span>Countdown ticks<small>Last 3 seconds of each stretch</small></span><input type="checkbox" id="opt-tick" role="switch"></label>
+    <label class="opt" for="opt-chime"><span>Chime</span><input type="checkbox" id="opt-chime" role="switch"></label>
+    <label class="opt" for="opt-tick"><span>Countdown ticks</span><input type="checkbox" id="opt-tick" role="switch"></label>
     <label class="opt" for="opt-voice"><span>Voice<small>Reads the stretch name and side</small></span><input type="checkbox" id="opt-voice" role="switch"></label>
     <label class="opt" for="opt-coach"><span>Coach reads guidance<small id="opthelp-coach">Reads the instructions once, calmly, at the start</small></span><input type="checkbox" id="opt-coach" role="switch" aria-describedby="opthelp-coach"></label>
     <button class="ghost" id="testSound">Play test chime</button>
@@ -1115,19 +1123,27 @@ body { position: fixed; top: 0; left: 0; right: 0; height: 100%; height: 100dvh;
 </div>
 <section class="screen" id="done" hidden>
   <div class="donewrap">
-  <h1>Nice work!</h1>
-  <p id="doneText" data-private></p>
+  <h1 id="doneTitle">Done</h1>
+  <p id="doneText" class="sr" data-private></p>
   <div class="donecard" data-private>
-    <div class="donestats"><div><b id="doneCount"></b><span>stretches done</span></div><div><b id="doneWeek"></b><span>days this week</span></div></div>
+    <div class="donestats"><div><b id="doneCount"></b><span>stretches</span></div><div><b id="doneWeek"></b><span>days this week</span></div></div>
     <div class="streakrow"><svg class="flame" id="doneFlame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5c-3.7 0-6.5-2.6-6.5-6.2 0-2.6 1.4-4.4 2.8-5.9.3 1.5 1 2.5 2.1 2.9C10.2 8.6 11.6 5.3 14.2 2.5c.3 3.3 4.3 5.9 4.3 11.5 0 4.6-2.9 7.5-6.5 7.5z"/></svg>
       <div><p class="streaktitle" id="doneStreak"></p><p class="streaksub" id="doneStreakSub"></p></div></div>
     <div class="wdots" id="doneDots" role="img"></div>
   </div>
   <p class="saved" id="doneSaved"></p>
-  <button class="ghost addweek" id="doneAdd" aria-describedby="doneAddMsg" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>Added to your week</button>
-  <p class="addmsg" id="doneAddMsg" aria-live="polite"></p>
+  <div class="donefb" id="doneFb" data-private hidden>
+    <div class="fbrow" id="fbRow" role="group" aria-label="How was it?"><button type="button" data-fb="easy">Too easy</button><button type="button" data-fb="ok">Just right</button><button type="button" data-fb="hard">Too much</button></div>
+    <button type="button" class="chip small" id="fbPinch" aria-expanded="false">Pinch?</button>
+    <div class="fbpick" id="fbPick" role="group" aria-label="Which stretch?" hidden></div>
+    <p class="note" id="fbNote" data-safety aria-live="polite"></p>
+  </div>
+  <div class="doneask" id="doneRem" data-private hidden>
+    <b id="doneRemQ">Remind me?</b>
+    <div class="remrow"><input type="time" id="doneRemTime" value="08:00" aria-label="Time" aria-describedby="doneRemQ"><button type="button" class="cta" id="doneRemSet">Set</button><button type="button" class="ghost" id="doneRemNo">Not now</button></div>
+    <p class="note" id="doneRemMsg" aria-live="polite"></p>
+  </div>
   <button class="cta" id="doneBtn">Done</button>
-  <button class="ghost" id="doneHistory">See history</button>
   </div>
 </section>
 
@@ -2157,9 +2173,9 @@ if (!recs.length) recs = ['first-light', 'desk-reset', 'back-ease'].map(id => ({
 REC = recs.map(x => x.plan);
 $('homeDate').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 $('recHead').textContent = hasRoutineAnswers() ? 'Recommended for you' : 'Recommended';
-$('recPrimary').innerHTML = recCard(recs[0], 0, false) + `<button class="cta" id="homeStart">Start (${fmtMin(secsOf(itemsOf(recs[0].r, recs[0].plan ? recs[0].plan.items : undefined)))})</button>`;
+$('recPrimary').innerHTML = recCard(recs[0], 0, false) + `<button class="cta" id="homeStart" aria-label="Start, ${fmtMin(secsOf(itemsOf(recs[0].r, recs[0].plan ? recs[0].plan.items : undefined)))}">Start</button>`;
 $('homeStart').onclick = () => { if (openRoutine(recs[0].r.id, 'home', recs[0].plan)) begin(); };
-if (!store.get('meflex.healthSeen', false)) $('homeStart').insertAdjacentHTML('afterend', '<p class="note healthline" id="homeHealth">General guidance, not medical advice. If you’re pregnant, injured or unsure, check with a doctor first.</p>');
+if (!store.get('meflex.healthSeen', false)) $('homeStart').insertAdjacentHTML('afterend', '<p class="note healthline" id="homeHealth" data-safety>General guidance, not medical advice. If you’re pregnant, injured or unsure, check with a doctor first.</p>');
 $('recMore').innerHTML = recs.slice(1).map((x, i) => recCard(x, i + 1, true)).join(''); wireCarousel($('recMore'));
 renderHomeProgress(); renderHomeHeader();
 }
@@ -2542,7 +2558,7 @@ return MINE;
 function myRoutine(id) { return typeof id === 'string' && id.startsWith('my-') ? myRoutines().find(r => r.id === id) : undefined; }
 function newMineId() { let id; do { id = 'my-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6).replace(/[^a-z0-9]/g, 'x'); } while (R(id)); return id; }
 function storeTry(k, v) { try { return Platform.storage.set(k, JSON.stringify(v)); } catch (e) { return false; } }
-const STORE_FAIL = 'Couldn’t save on this device just now; its storage may be full. Your changes are still here. Try again.';
+const STORE_FAIL = 'Couldn’t save on this device right now; its storage may be full. Your changes are still here. Try again.';
 function saveMine(name, ids) { const id = newMineId(); if (!storeTry(MINE_KEY, [{ id, name, items: ids, created: Date.now() }, ...mineRaw()])) return null; MINE = null; LAST_DEL = null; return id; }
 function updateMine(id, name, ids) { const list = mineRaw(), k = list.findIndex(x => x && x.id === id); if (k < 0) return false;
 list[k] = { ...list[k], name, items: ids, edited: Date.now() }; if (!storeTry(MINE_KEY, list)) return false; MINE = null; LAST_DEL = null; return true; }
@@ -2973,8 +2989,8 @@ const secs = Math.min(P.active / 1000, secsOf(cur.items));
 const saved = secs >= 10 && !P.recorded;
 let stored = true; if (saved) { P.recorded = true; stored = recordSession(cur.r, secs); }
 if (saved && !cur.r.youth && !cur.r.custom) Analytics.track('routine_completed', { routine_id: cur.r.id, duration_seconds: Math.round(secs) });
-$('doneText').textContent = `${cur.r.title}, ${fmtTotal(secs)}`;
-$('doneSaved').textContent = !saved ? 'Under 10 seconds, so not saved to history.' : stored ? 'Saved to your history.' : 'Couldn’t save to your history on this device just now; its storage may be full.';
+$('doneTitle').textContent = `${fmtTotal(secs)} done`; $('doneText').textContent = cur.r.title;
+$('doneSaved').textContent = !saved ? 'Under 10 seconds, so not saved to history.' : stored ? '' : 'Couldn’t save to your history on this device right now; its storage may be full.';
 renderDone(saved, P.held.size, cur.items.length);
 Platform.haptic('finish');
 if (saved && stored) reviewHook();
@@ -3060,15 +3076,34 @@ function renderDone(saved, done, total) {
 const h = histGet(), goal = look.goal, w = progressStats(h, goal).week, s = weeklyStreak(h, goal);
 $('doneCount').textContent = `${done} of ${total}`;
 $('doneWeek').textContent = w.doneDays > goal ? String(w.doneDays) : `${w.doneDays} of ${goal}`;
-$('doneWeek').nextElementSibling.textContent = w.doneDays > goal ? `days this week (goal ${goal})` : 'days this week';
+$('doneWeek').nextElementSibling.textContent = w.doneDays > goal ? `days this week (goal ${goal})` : 'this week';
 $('doneDots').innerHTML = weekDotsHTML(w.days); $('doneDots').setAttribute('aria-label', weekDotsLabel(w.days));
-$('doneStreak').innerHTML = streakTitle(s); $('doneStreakSub').textContent = streakMessage(s, goal);
+$('doneStreak').innerHTML = streakTitle(s); $('doneStreakSub').textContent = '';
 $('doneFlame').classList.toggle('lit', s.current > 0);
-$('doneAdd').hidden = !saved; $('doneAddMsg').textContent = '';
+renderDoneAsk(saved);
 }
-$('doneAdd').onclick = () => { $('doneAddMsg').textContent = 'Already counted. Each finished routine is added once, automatically.'; };
+function renderDoneAsk(saved) {
+const first = saved && histGet().length === 1, hasRem = !!phoneRem() || !!REM.uid;
+$('doneRem').hidden = !(first && !store.get('meflex.remAsked', false) && !hasRem); $('doneRemMsg').textContent = '';
+$('doneRem').querySelector('.remrow').hidden = false; $('doneRemTime').value = REM.time;
+document.querySelector('#done .donecard').hidden = !!first;
+$('doneFb').hidden = !saved; $('fbNote').textContent = ''; $('fbPick').hidden = true; $('fbPinch').setAttribute('aria-expanded', 'false'); $('fbPinch').disabled = false; $('fbPinch').removeAttribute('aria-pressed');
+$('fbRow').querySelectorAll('button').forEach(b => { b.disabled = false; b.removeAttribute('aria-pressed'); });
+}
+const doneIds = () => [...new Set(cur.items.map(x => x.st.id))];
+$('fbRow').addEventListener('click', (e) => { const b = e.target.closest('[data-fb]'); if (!b || b.disabled) return;
+fbRecord(b.dataset.fb, doneIds()); $('fbRow').querySelectorAll('button').forEach(x => { x.disabled = true; x.setAttribute('aria-pressed', String(x === b)); }); });
+$('fbPinch').onclick = () => { const open = $('fbPick').hidden; $('fbPick').hidden = !open; $('fbPinch').setAttribute('aria-expanded', String(open));
+if (open) { $('fbPick').innerHTML = doneIds().map(id => `<button type="button" data-skip="${id}">${esc(BY_ID[id].name)}</button>`).join(''); } };
+$('fbPick').addEventListener('click', (e) => { const b = e.target.closest('[data-skip]'); if (!b) return;
+fbSkip(b.dataset.skip); $('fbPick').hidden = true; $('fbPinch').disabled = true; $('fbPinch').setAttribute('aria-pressed', 'true'); $('fbPinch').setAttribute('aria-expanded', 'false');
+$('fbNote').textContent = 'Stopped? Check with a coach or physio.'; });
+$('doneRemNo').onclick = () => { store.set('meflex.remAsked', true); $('doneRem').hidden = true; };
+$('doneRemSet').onclick = async () => { store.set('meflex.remAsked', true);
+const v = ($('doneRemTime').value || '').slice(0, 5); if (remTimeOk(v)) { REM.time = v; remSave(); } $('remTime').value = REM.time;
+$('doneRem').querySelector('.remrow').hidden = true; $('doneRemMsg').textContent = 'Setting…';
+await $('remAdd').onclick(); $('doneRemMsg').textContent = remInApp() ? ($('remMsg').textContent || 'Set.') : 'Open the file to add it to your calendar.'; };
 $('doneBtn').onclick = () => { Sound.stopAll(); openRoutine(cur.r.id, undefined, cur.plan); };
-$('doneHistory').onclick = () => { Sound.stopAll(); renderHistory(); show('history'); };
 $('playBtn').onclick = () => {
 if (P.running) { setRunning(false); playSay('Paused.'); const s = $('side').textContent; $('side').textContent = s ? `Paused, ${s}` : 'Paused'; }
 else { setRunning(true, { cue: P.phase === 'hold' && (P.remaining >= holdMs(P.i) - 50 || P.cuePending) }); playSay('Resumed.'); }
@@ -3182,8 +3217,8 @@ window.addEventListener('pageshow', () => { leftMidRoutine = false; });
 Analytics.track('app_opened');
 
 const SOUND_ROWS = [
-['chime', 'Chime', 'At the start and end of each stretch', 'chimeVol'],
-['tick', 'Countdown ticks', 'Last 3 seconds of each stretch', 'tickVol'],
+['chime', 'Chime', '', 'chimeVol'],
+['tick', 'Countdown ticks', '', 'tickVol'],
 ['voice', 'Voice', 'Reads the stretch name and side', 'voiceVol'],
 ['coach', 'Coach reads guidance', 'Reads the stretch’s instructions once, calmly, at the start. Uses the voice volume.', null],
 ];
@@ -3352,7 +3387,7 @@ out.grace = !out.thisWeekMet && misses === 1 && run > 0;
 return out;
 }
 const weeksWord = (n) => `${n} week${n === 1 ? '' : 's'}`;
-function streakTitle(s) { return s.current > 0 ? `<b>${s.current}</b>-week streak` : 'Start a weekly streak'; }
+function streakTitle(s) { return s.current > 0 ? `<b>${s.current}</b>-week streak` : 'No streak yet'; }
 function streakMessage(s, goal) {
 if (s.thisWeekMet) return `Goal met this week: ${weeksWord(s.current)}.${s.longest > s.current ? ' Longest: ' + weeksWord(s.longest) + '.' : ''}`;
 const more = Math.max(1, goal - s.thisWeekDays), m = more === 1 ? 'One more day' : `${more} more days`;
@@ -3404,9 +3439,9 @@ return `<li><button class="row" ${r ? `data-routine="${r.id}"` : 'disabled'}><sp
     <span class="label"><span class="n">${esc(x.title)}${r ? plusTag(r.id) : ''}</span><span class="sub">${tm}, ${fmtTotal(x.secs)}</span></span>${r ? CHEV : ''}</button></li>`;
 }
 function meterMessage(m) {
-if (m.score >= TARGET) return 'On target. Nice, steady stretching.';
-if (m.score >= 0.5) return 'Building a habit. A few more days reaches 90%.';
-return 'Every session counts. A short routine adds a day.';
+if (m.score >= TARGET) return 'On target.';
+if (m.score >= 0.5) return 'Building a habit.';
+return 'Every session counts.';
 }
 function renderHistory() {
 const h = histGet(), goal = look.goal;
@@ -3468,10 +3503,26 @@ const AREA_NAME = Object.fromEntries(AREAS.map(a => [a.id, a.name]));
 
 const hasRoutineAnswers = () => !!(profile.age || profile.level || profile.focus.length || profile.equipment.length || profile.minutes || profile.avoid.length);
 
+const FB_KEY = 'meflex.fb', FB_DAYS = 14, FB_DAY = 864e5, FB_HOLD_STEP = 10;
+const fbGet = () => { const v = store.get(FB_KEY, null); return v && Array.isArray(v.log) && v.skip && typeof v.skip === 'object' ? v : { log: [], skip: {} }; };
+const fbSkips = (now = Date.now()) => { const s = fbGet().skip; return Object.keys(s).filter(id => s[id] > now); };
+function fbNudge(now = Date.now()) {
+const log = fbGet().log, last = log[log.length - 1];
+if (!last || last.v === 'ok' || now - last.at > FB_DAYS * FB_DAY) return null;
+const again = log.length > 1 && log[log.length - 2].v === last.v && now - log[log.length - 2].at <= FB_DAYS * FB_DAY;
+return { delta: last.v === 'easy' ? FB_HOLD_STEP : -FB_HOLD_STEP, areas: last.areas || [], level: again ? (last.v === 'easy' ? 1 : -1) : 0 };
+}
+function fbRecord(v, items, now = Date.now()) {
+const d = fbGet(), areas = [...new Set(items.flatMap(id => (BY_ID[id] || { areas: [] }).areas))];
+d.log = d.log.concat([{ at: now, v, areas }]).slice(-10); store.set(FB_KEY, d); REC_MEMO = { key: null, list: null };
+}
+function fbSkip(id, now = Date.now()) { const d = fbGet(); d.skip[id] = now + FB_DAYS * FB_DAY; Object.keys(d.skip).forEach(k => { if (d.skip[k] <= now) delete d.skip[k]; }); store.set(FB_KEY, d); REC_MEMO = { key: null, list: null }; }
 function tailorPrefs() {
+const fb = fbNudge();
 return {
+skip: new Set(fbSkips()), fb,
 kinds: new Set(['body', ...profile.equipment.map(e => EQUIP_KIND[e])]),
-maxLevel: LEVEL_RANK[profile.level || 'beginner'],
+maxLevel: Math.max(0, Math.min(2, LEVEL_RANK[profile.level || 'beginner'] + (fb ? fb.level : 0))),
 avoid: new Set(profile.avoid), focus: profile.focus,
 target: profile.minutes ? profile.minutes * 60 : null,
 older: OLDER_AGES.includes(profile.age),
@@ -3479,7 +3530,7 @@ support: OLDER_AGES.includes(profile.age),
 hold: AGE_HOLD[profile.age] || null,
 };
 }
-const allowed = (st, p) => p.kinds.has(st.kind) && LEVEL_RANK[st.level] <= p.maxLevel
+const allowed = (st, p) => !(p.skip && p.skip.has(st.id)) && p.kinds.has(st.kind) && LEVEL_RANK[st.level] <= p.maxLevel
 && !Object.keys(AVOID_POS).some(a => p.avoid.has(a) && st.pos === AVOID_POS[a])
 && !(p.avoid.has('balance') && st.balance) && !(p.avoid.has('overhead') && st.overhead);
 const lowDown = (st) => st.pos === 'floor' || st.pos === 'kneeling';
@@ -3500,15 +3551,16 @@ return best;
 function tailor(r, p) {
 if (r.youth) p = { ...p, kinds: new Set(['body']), maxLevel: Math.min(p.maxLevel, 1) };
 const used = new Set(), items = [], notes = { avoided: new Set(), supported: 0, added: 0, dropped: 0, swaps: 0 };
+const holdFor = (id, base) => { const s = p.hold || base; return p.fb && !BY_ID[id].dynamic && BY_ID[id].areas.some(a => p.fb.areas.includes(a)) ? Math.max(15, Math.min(90, s + p.fb.delta)) : s; };
 for (const [id, suggested] of r.items) {
 const st = BY_ID[id], ok = allowed(st, p), wantSupport = p.support && !st.supported && lowDown(st);
-if (ok && !wantSupport && !used.has(id)) { items.push({ id, secs: p.hold || suggested, from: null }); used.add(id); continue; }
+if (ok && !wantSupport && !used.has(id)) { items.push({ id, secs: holdFor(id, suggested), from: null }); used.add(id); continue; }
 const alt = alternative(st, p, used);
 if (alt && (!ok || alt.supported)) {
-items.push({ id: alt.id, secs: p.hold || suggested, from: id }); used.add(alt.id); notes.swaps++;
+items.push({ id: alt.id, secs: holdFor(alt.id, suggested), from: id }); used.add(alt.id); notes.swaps++;
 if (!ok) [...p.avoid].forEach(a => { if ((AVOID_POS[a] && st.pos === AVOID_POS[a]) || (a === 'balance' && st.balance) || (a === 'overhead' && st.overhead)) notes.avoided.add(a); });
 if (wantSupport && alt.supported) notes.supported++;
-} else if (ok && !used.has(id)) { items.push({ id, secs: p.hold || suggested, from: null }); used.add(id); }
+} else if (ok && !used.has(id)) { items.push({ id, secs: holdFor(id, suggested), from: null }); used.add(id); }
 else notes.dropped++;
 }
 const total = () => items.reduce((a, it) => a + it.secs * sideCount(BY_ID[it.id]), 0);
@@ -3519,8 +3571,8 @@ for (const areas of tiers) {
 while (total() < p.target * 0.9) {
 const pool = STRETCHES.filter(c => !used.has(c.id) && allowed(c, p) && !!c.dynamic === !!r.dynamic && c.areas.some(a => areas.includes(a)))
 .sort((a, b) => (p.support ? (b.supported ? 1 : 0) - (a.supported ? 1 : 0) : 0) || b.areas.filter(x => p.focus.includes(x)).length - a.areas.filter(x => p.focus.includes(x)).length);
-const c = pool.find(x => total() + (p.hold || 30) * sideCount(x) <= p.target * 1.1) || null; if (!c) break;
-items.push({ id: c.id, secs: p.hold || 30, from: 'added' }); used.add(c.id); notes.added++;
+const c = pool.find(x => total() + holdFor(x.id, 30) * sideCount(x) <= p.target * 1.1) || null; if (!c) break;
+items.push({ id: c.id, secs: holdFor(c.id, 30), from: 'added' }); used.add(c.id); notes.added++;
 }
 }
 while (total() > p.target * 1.1 && items.length > 3) {
@@ -3554,7 +3606,7 @@ return parts.slice(0, 4).join(', ');
 let REC_MEMO = { key: null, list: null };
 function recommendations(n = 3) {
 const raw = Platform.storage.get(HIST_KEY);
-const key = JSON.stringify([profile, look.hold, raw, hasRoutineAnswers() ? 0 : new Date().getHours(), new Date().toDateString()]);
+const key = JSON.stringify([profile, look.hold, raw, Platform.storage.get(FB_KEY), hasRoutineAnswers() ? 0 : new Date().getHours(), new Date().toDateString()]);
 if (REC_MEMO.key !== key) REC_MEMO = { key, list: recommendationsAll() };
 return REC_MEMO.list.slice(0, n);
 }
@@ -3982,7 +4034,7 @@ $('restoreSheet').addEventListener('click', (e) => { if (e.target === $('restore
 $('rsGo').onclick = () => {
 if (!BK_PENDING) return;
 const before = bkReplace(BK_PENDING.data);
-if (!before) { rsOpen(false); $('ydRestore').focus(); ydMsg('Couldn’t restore on this device just now; its storage may be full. Nothing was changed.'); return; }
+if (!before) { rsOpen(false); $('ydRestore').focus(); ydMsg('Couldn’t restore on this device right now; its storage may be full. Nothing was changed.'); return; }
 if (before[BK.TIP_KEY] === 'off') store.set(BK.TIP_KEY, 'off');
 const undoKept = Platform.session.set(BK.UNDO_KEY, JSON.stringify({ data: before, at: Date.now(), backupAt: store.get(BK.AT_KEY, 0) }));
 store.set(BK.AT_KEY, BK_PENDING.at); BK_PENDING = null;
@@ -3992,7 +4044,7 @@ Platform.storage.flush().then(() => location.reload());
 $('ydUndo').onclick = () => {
 let u = null; try { u = JSON.parse(Platform.session.get(BK.UNDO_KEY)); } catch (e) {}
 if (!u || !isObj(u.data) || !bkSafeShape(u.data) || Object.keys(u.data).some(k => !bkKeyOk(k) || !bkCheckValue(k, u.data[k]))) { Platform.session.remove(BK.UNDO_KEY); renderYourData(); return; }
-if (!bkReplace(u.data)) { ydMsg('Couldn’t undo on this device just now. Nothing was changed.'); return; }
+if (!bkReplace(u.data)) { ydMsg('Couldn’t undo on this device right now. Nothing was changed.'); return; }
 if (isNum(u.backupAt) && u.backupAt > 0) Platform.storage.set(BK.AT_KEY, JSON.stringify(u.backupAt)); else Platform.storage.remove(BK.AT_KEY);
 Platform.session.remove(BK.UNDO_KEY); Platform.session.set('meflex.afterRestore', 'undone');
 Platform.storage.flush().then(() => location.reload());
@@ -4132,7 +4184,7 @@ if (plusLocked()) { box.hidden = true; return; }
 const p = planGet(); if (!planActive(p)) { box.hidden = true; return; }
 const done = planDone(p), all = done.every(Boolean);
 PLAN_RECS = p.ids.map(planRec);
-$('planSub').textContent = all ? 'All three done. Nice going.' : 'Three for this week, from your answers.';
+$('planSub').textContent = all ? 'All three done this week.' : ''; $('planSub').hidden = !all;
 $('planList').innerHTML = PLAN_RECS.map((x, i) => { const mins = fmtMin(secsOf(itemsOf(x.r, x.plan ? x.plan.items : undefined)));
 return `<li><button class="planrow${done[i] ? ' done' : ''}" data-plan="${i}" aria-label="Day ${i + 1}: ${esc(x.r.title)}${/\bmin\b/.test(x.why) ? '' : ', ' + mins}. ${esc(x.why)}${done[i] ? '. Done' : ''}"><span class="pday" aria-hidden="true">Day ${i + 1}</span><span class="pt" aria-hidden="true"><b>${esc(x.r.title)}</b><small>${esc(x.why)}</small></span><span class="pdone" aria-hidden="true">${done[i] ? 'Done' : mins}</span></button></li>`; }).join('');
 const miss = planMissing(); $('planAnswers').hidden = !miss.length;
@@ -4193,14 +4245,14 @@ const COACH_WORD = 'coach';
 const SETUP_QS = [
 { key: 'guide', type: 'one', title: `Choose your ${COACH_WORD}`, sub: 'They show you each stretch.',
 options: [['woman', 'Woman'], ['man', 'Man']] },
-{ key: 'hockey', type: 'many', title: 'Do you play, officiate or tend goal?', sub: 'Choose any. Hockey routines come first.', exclusive: 'none',
+{ key: 'hockey', type: 'many', title: 'Do you play, officiate or tend goal?', sub: 'Choose any.', exclusive: 'none',
 options: [['player', 'I play'], ['ref', 'I referee or officiate'], ['goalie', 'I tend goal'], ['none', 'None of these']],
 note: (v) => v.includes('goalie') ? 'Goalies get the players’ routines for now.' : '' },
 { key: 'age', type: 'one', title: 'What’s your age range?', sub: 'Used to suggest suitable holds.',
 options: [['under30', 'Under 30'], ['30-44', '30–44'], ['45-64', '45–64'], ['65+', '65+']],
 note: (v) => v === '60+' ? 'Your earlier answer was 60+. Choose the range that fits now, or leave it as it is.' : '' },
-{ key: 'level', type: 'one', title: 'How flexible are you today?',
-options: [['beginner', 'Beginner', 'Tight; touching your toes is hard'], ['intermediate', 'Intermediate', 'You stretch now and then'], ['advanced', 'Advanced', 'You stretch often and go deep']] },
+{ key: 'level', type: 'one', title: 'How flexible are you?',
+options: [['beginner', 'Beginner', 'Toes are hard to reach'], ['intermediate', 'Intermediate', 'Stretch now and then'], ['advanced', 'Advanced', 'Stretch often, go deep']] },
 { key: 'focus', type: 'many', title: 'Which areas do you want to work on?', sub: 'Choose any.',
 options: [['neck', 'Neck'], ['shoulders', 'Shoulders'], ['back', 'Back'], ['hips', 'Hips'], ['hamstrings', 'Hamstrings'], ['quads', 'Quads'], ['calves', 'Calves']] },
 { key: 'equipment', type: 'many', title: 'What equipment do you have?', sub: 'Choose any.', exclusive: 'none',
@@ -4216,9 +4268,9 @@ SETUP_LABELS.age['60+'] = '60+';
 for (const k of Object.keys(profile)) if (!bkProfileOk({ [k]: profile[k] })) { if (k in PROFILE_BLANK) profile[k] = Array.isArray(PROFILE_BLANK[k]) ? [] : PROFILE_BLANK[k]; else delete profile[k]; changed = true; }
 if (changed) saveProfile(); })();
 const SETUP = { i: 0, from: 'first', draft: null };
-const SETUP_GOAL = () => `<h2 class="sec" id="setupGoalHead">Weekly goal</h2>
+const SETUP_GOAL = () => `<h2 class="sec" id="setupGoalHead">Days a week</h2>
     <div class="segs" id="setupGoal" role="radiogroup" aria-label="Weekly goal, days a week">${goalSegs('sgoal')}</div>
-    <p class="qsub">Days a week. Change it anytime.</p>`;
+`;
 const coachFace = (val) => (val === 'woman' || val === 'man')
 ? `<span class="face" aria-hidden="true" style="background-image:url('coach/coach-${val}.webp')"></span>` : '';
 $('setupBody').addEventListener('change', (e) => { if (e.target.name === 'sgoal') { look.goal = OPTIONS.goal[+e.target.value][0]; saveLook(); } });
@@ -4229,16 +4281,22 @@ SETUP.draft = JSON.parse(JSON.stringify(profile));
 renderSetup(); show('setup');
 }
 const answered = (q, v) => q.type === 'many' ? v.length > 0 : v !== null && v !== undefined;
+function planLine(d) {
+const role = { player: 'Player', ref: 'Referee', goalie: 'Goalie' }[(d.hockey || []).find(x => x !== 'none')];
+const parts = [role || (d.level ? SETUP_LABELS.level[d.level] : ''), (d.focus || []).slice(0, 2).map(a => AREA_NAME[a].toLowerCase()).join(' + '),
+d.minutes ? `${d.minutes} min` : '', `${look.goal} days a week`];
+return parts.filter(Boolean).join(' · ');
+}
 function renderSetup() {
 const end = SETUP.i >= SETUP_QS.length, q = SETUP_QS[SETUP.i];
 $('setupBack').style.visibility = SETUP.i === 0 ? 'hidden' : 'visible';
 $('setupStep').textContent = end ? '' : `${SETUP.i + 1} of ${SETUP_QS.length}`;
 $('setupSkip').hidden = end;
 if (end) {
-$('setupBody').innerHTML = `<h1 class="q" id="setupQ" tabindex="-1">You’re all set</h1>
-      <p class="qsub">Change these anytime in Settings.</p>
-      <p class="disclaimer">MeFlex is general stretching guidance, not medical advice.</p>`;
-$('setupNext').textContent = SETUP.from === 'first' ? 'Start stretching' : 'Save';
+$('setupBody').innerHTML = `<h1 class="q" id="setupQ" tabindex="-1">${esc(planLine(SETUP.draft))}</h1>
+      <p class="qsub">Change anytime in Settings.</p>
+      <p class="disclaimer" data-safety>MeFlex is general stretching guidance, not medical advice.</p>`;
+$('setupNext').textContent = SETUP.from === 'first' ? 'Start' : 'Save';
 return;
 }
 const v = SETUP.draft[q.key];
@@ -4249,7 +4307,7 @@ $('setupBody').innerHTML = `<h1 class="q" id="setupQ" tabindex="-1">${q.title}</
         ${q.key === 'guide' ? coachFace(val) : ''}<span><b>${name}</b>${help ? `<small>${help}</small>` : ''}</span><i aria-hidden="true"></i></button>`).join('')}</div>
     <p class="qnote" id="setupNote" aria-live="polite">${q.note ? q.note(v) : ''}</p>${q.key === 'guide' ? SETUP_GOAL() : ''}${hockeyShortcut(q, v)}`;
 if (q.key === 'guide') $(`sgoal-${OPTIONS.goal.findIndex(([g]) => g === look.goal)}`).checked = true;
-$('setupNext').textContent = answered(q, v) ? 'Next' : (q.key === 'avoid' ? 'Nothing to avoid' : 'Skip this question');
+$('setupNext').textContent = answered(q, v) ? 'Next' : (q.key === 'avoid' ? 'Nothing to avoid' : 'Next');
 }
 $('setupBody').addEventListener('click', (e) => {
 const b = e.target.closest('.optbtn'); if (!b) return;
