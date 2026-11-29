@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="meflex-sw" content="sw.js">
-<meta name="meflex-version" content="a81f722e257b">
+<meta name="meflex-version" content="3984cf959ca9">
 <meta name="meflex-voice" content="voice/">
 <title>MeFlex</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -536,12 +536,12 @@ html, body, button, a, input, label, select, textarea, summary { touch-action: m
 .donecard .wdots { margin-top: 0; }
 #done .addmsg { font-size: var(--fs-xs); min-height: 0; }
 #done .addmsg:empty { display: none; }
-.tiles { list-style: none; margin: var(--sp4) 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp2); }
+.tiles { list-style: none; margin: var(--sp4) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp2); }
 @media (max-width: 300px) { .tiles { grid-template-columns: 1fr; } .cd { width: auto; min-width: 0; } .wkdots { gap: 2px; } .wd { min-width: 0; } .wd i { width: 100%; max-width: 28px; height: auto; aspect-ratio: 1; } .meter { flex-wrap: wrap; } }
 .bar .mid { min-width: 0; overflow-wrap: anywhere; }
 .tile2 { background: var(--raised); border-radius: var(--r-card); padding: var(--sp3) var(--sp4); display: grid; gap: 2px; align-content: start; min-height: 84px; }
 .tile2 .tl { color: var(--muted); font-size: var(--fs-label); font-weight: 600; }
-.tile2 .tv { font-size: var(--fs-h2); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); line-height: 1.2; }
+.tile2 .tv { display: flex; align-items: center; gap: 4px; font-size: calc(28px * var(--ts, 1)); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); line-height: 1.2; }
 .tile2 .tv.small { font-size: var(--fs-body); }
 .tile2 .ts { color: var(--muted); font-size: var(--fs-xs); line-height: 1.35; }
 .tile2.zero .tv { color: var(--muted); }
@@ -591,6 +591,11 @@ body.hasupd .tabbed .scroll { padding-bottom: calc(172px + env(safe-area-inset-b
 .bmbig svg { width: 44px; height: 44px; stroke: var(--line); fill: none; stroke-width: 2; stroke-linejoin: round; filter: brightness(1.6); }
 #saved .blank { padding-top: 12vh; }
 .createbtn { display: flex; align-items: center; justify-content: center; gap: var(--sp2); margin-top: var(--sp4); height: 52px; font-size: var(--fs-body); }
+.libhead { display: flex; align-items: center; justify-content: space-between; gap: var(--sp3); }
+.libplus { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--accent); color: var(--bg); display: grid; place-items: center; margin-top: var(--sp4); }
+.infoi { display: inline-grid; place-items: center; vertical-align: middle; width: 44px; height: 44px; margin: -12px -8px -12px 0; } .infoi svg { width: 18px; height: 18px; stroke: var(--muted); fill: none; stroke-width: 1.8; stroke-linecap: round; }
+#reviewRow { opacity: .55; }
+.libplus svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; }
 .createbtn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
 .libmsg { color: var(--accent); font-size: var(--fs-small); margin: var(--sp2) 0 0; }
 .libmsg:empty { display: none; }
@@ -807,8 +812,7 @@ body { position: fixed; top: 0; left: 0; right: 0; height: 100%; height: 100dvh;
 </section>
 <section class="screen tabbed" id="library" hidden>
   <div class="scroll">
-    <h1 class="title">Library</h1>
-    <button class="cta createbtn" id="libCreate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create routine</button>
+    <div class="libhead"><h1 class="title">Library</h1><button class="libplus" id="libCreate" aria-label="Create routine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
     <div class="libnote" data-private><p class="libmsg" id="libMsg" role="status" aria-live="polite"></p><button class="textbtn" id="libUndo" hidden>Undo</button></div>
     <h2 class="sec" id="mineHead" hidden>My routines</h2><ul class="rows" id="mineList" data-private aria-labelledby="mineHead"></ul>
     <div class="filters">
@@ -824,10 +828,10 @@ body { position: fixed; top: 0; left: 0; right: 0; height: 100%; height: 100dvh;
   <div class="scroll">
     <h1 class="title">History</h1>
     <ul class="tiles" id="histTiles" data-private aria-label="Your stats"></ul>
-    <div class="blank" id="histEmpty"><div class="ring0"></div><b>Your progress starts here</b><span>Finish any routine and your week, calendar and consistency appear here.</span><span class="mini" id="histEmptyGoal"></span><button class="ghost" id="histBrowse">Browse routines</button></div>
+        <div class="blank" id="histEmpty"><div class="ring0"></div><b>Finish a routine and your week shows here.</b><button class="ghost" id="histBrowse">Browse routines</button></div>
     <div id="histBody" data-private hidden>
       <div class="pcard">
-        <div class="wkhead"><span class="wkcount" id="wkCount"></span><span class="wknote" id="wkNote"></span></div>
+        <div class="wkhead" hidden><span class="wkcount" id="wkCount"></span><span class="wknote" id="wkNote"></span></div>
         <div class="wkdots" id="wkDots" role="img" aria-label="This week, Monday to Sunday"></div>
         <p class="mini" id="wkSub"></p>
       </div>
@@ -891,21 +895,22 @@ body { position: fixed; top: 0; left: 0; right: 0; height: 100%; height: 100dvh;
     <h2 class="sec">Sound</h2><div class="group" id="setSound"></div>
     <p class="note">Release a slider to hear that sound. These are the same switches as the speaker button in the player.</p>
     <section id="textSec" aria-labelledby="textLabel" data-web-only>
-    <h2 class="sec" id="textLabel">Text size</h2>
+    <h2 class="sec">Appearance</h2>
+    <p class="remlbl" id="textLabel">Text size</p>
     <div class="segs" id="setText" role="radiogroup" aria-labelledby="textLabel"></div>
     <p class="note">Makes the words larger everywhere in MeFlex. Kept only on this device.</p>
     </section>
-    <h2 class="sec" id="themeLabel">Theme</h2><div class="segs" id="setTheme" role="radiogroup" aria-labelledby="themeLabel"></div>
+    <p class="remlbl" id="themeLabel">Theme</p><div class="segs" id="setTheme" role="radiogroup" aria-labelledby="themeLabel"></div>
     <section id="colorsSec">
     <h2 class="sec">Colors</h2>
     <div class="preview" id="setPreview" role="img" aria-label="Preview of the chosen colors"></div>
     <div id="setLook"></div>
     </section>
-    <h2 class="sec">Weekly goal</h2>
+    <h2 class="sec">Goal and reminders</h2>
     <div class="segs" id="setGoal" role="radiogroup" aria-label="Weekly goal, days a week"></div>
     <p class="note">Days a week you aim to stretch. History compares each week, and your 4-week consistency, with this goal.</p>
     <section id="remSec" aria-labelledby="remHead" data-private>
-      <h2 class="sec" id="remHead">Reminders</h2>
+      <p class="remlbl" id="remHead">Reminders</p>
       <p class="remlbl" id="remDaysLbl">Days</p>
       <div class="remdays" id="remDays" role="group" aria-labelledby="remDaysLbl"></div>
       <label class="remtime" for="remTime"><span>Time</span><input type="time" id="remTime" value="08:00"></label>
@@ -914,10 +919,10 @@ body { position: fixed; top: 0; left: 0; right: 0; height: 100%; height: 100dvh;
       <button class="ghost wide" id="remOff" hidden>Turn off reminders</button>
       <p class="restoremsg" id="remMsg" role="status"></p>
     </section>
-    <h2 class="sec">Default hold</h2>
+    <h2 class="sec">Timing</h2>
+    <p class="remlbl">Default hold</p>
     <div class="segs" id="setHold" role="radiogroup" aria-label="Default hold"></div>
     <p class="note">Used for every stretch, on each side. A time you set inside a routine still wins.</p>
-    <h2 class="sec">Timing</h2>
     <div class="group"><label class="opt" for="set-countdown" style="border-top:0"><span>Start countdown<small>3, 2, 1 before the first stretch</small></span><input type="checkbox" id="set-countdown" role="switch"></label></div>
     <h3 class="setlabel" id="gapLabel">Head start between stretches</h3>
     <div class="segs" id="setGap" role="radiogroup" aria-labelledby="gapLabel"></div>
@@ -954,9 +959,12 @@ body { position: fixed; top: 0; left: 0; right: 0; height: 100%; height: 100dvh;
       <details class="ydtip" data-web-only><summary>Add MeFlex to your Home Screen (iPhone)</summary>
         <ol class="tipsteps"><li>Open MeFlex in Safari.</li><li>Tap Share, the square with an arrow.</li><li>Tap Add to Home Screen, then Add.</li></ol></details>
     </section>
+    <h2 class="sec">Help</h2>
+    <div class="group"><label class="opt" id="reviewRow" aria-disabled="true"><span>Enjoying MeFlex? Leave a review<small>Available after launch</small></span></label></div>
     <h2 class="sec">Start over</h2>
     <button class="ghost danger" id="resetAppBtn">Reset app and show setup again</button>
     <p class="note">Deletes your setup answers, history, routine times and settings on this device.</p>
+      <p class="note privline" data-safety>Answers, history and routines stay on this device.</p>
   </div>
 </section>
 
@@ -1151,7 +1159,6 @@ body { position: fixed; top: 0; left: 0; right: 0; height: 100%; height: 100dvh;
   <button data-tab="explore"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Explore</button>
   <button data-tab="library"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="3.25"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="3.25"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="3.25"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="3.25"/></svg>Library</button>
   <button data-tab="history"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>History</button>
-  <button data-tab="saved"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg>Saved</button>
 </nav>
 
 <script>
@@ -2079,7 +2086,7 @@ const isQuick = (r) => routineSecs(r) <= QUICK_S;
 
 const SCREENS = ['home', 'explore', 'list', 'library', 'history', 'saved', 'settings', 'routine', 'player', 'info', 'done', 'setup', 'hockey', 'builder', 'ladder', 'series', 'plus'];
 const tabOf = (id) => id === 'settings' ? TABBED[settingsFrom] || 'home' : TABBED[id];
-const TABBED = { home: 'home', explore: 'explore', list: 'explore', hockey: 'explore', ladder: 'explore', series: 'explore', library: 'library', history: 'history', saved: 'saved' };
+const TABBED = { home: 'home', explore: 'explore', list: 'explore', hockey: 'explore', ladder: 'explore', series: 'explore', library: 'library', history: 'history', saved: 'library' };
 let current = 'home';
 function show(id) {
 if (id !== current) showMeStop();
@@ -2396,7 +2403,7 @@ const libFilter = { kind: 'all', level: 'all' };
 const chips = (opts, key) => Object.entries({ all: 'All', ...opts }).map(([v, n]) => `<button class="fchip" data-f="${key}" data-v="${v}" aria-pressed="${libFilter[key] === v}">${n}</button>`).join('');
 function renderLibrary() {
 const mine = myRoutines(); $('mineHead').hidden = !mine.length; $('mineList').innerHTML = mine.map(routineRow).join('');
-$('fEquip').innerHTML = chips({ body: 'None', band: 'Band', weight: 'Dumbbells' }, 'kind'); $('fLevel').innerHTML = chips(LEVELS, 'level');
+$('fEquip').innerHTML = chips({ body: 'None', band: 'Band', weight: 'Dumbbells' }, 'kind') + '<button class="fchip" id="libSaved">Saved</button>'; $('fLevel').innerHTML = chips(LEVELS, 'level');
 const hit = STRETCHES.filter(s => (libFilter.kind === 'all' || s.kind === libFilter.kind) && (libFilter.level === 'all' || s.level === libFilter.level));
 $('libCount').textContent = hit.length === STRETCHES.length ? `${hit.length} exercises` : `${hit.length} of ${STRETCHES.length} exercises`;
 $('libBody').innerHTML = hit.length ? Object.entries(KINDS).map(([k, name]) => {
@@ -2431,6 +2438,7 @@ const diff = Math.round((today - day) / 86400000);
 if (diff === 0) return 'Today'; if (diff === 1) return 'Yesterday';
 return day.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', ...(day.getFullYear() !== today.getFullYear() ? { year: 'numeric' } : {}) });
 }
+$('fEquip').addEventListener('click', (e) => { if (e.target.closest('#libSaved')) { renderSaved(); show('saved'); } });
 $('histBrowse').onclick = () => { renderExplore(); show('explore'); };
 
 const MINUS = '<svg aria-hidden="true" viewBox="0 0 14 14"><path d="M2.5 7h9"/></svg>', PLUS = '<svg aria-hidden="true" viewBox="0 0 14 14"><path d="M2.5 7h9M7 2.5v9"/></svg>';
@@ -3349,6 +3357,12 @@ Promise.all([once(() => Platform.reminders.cancel()), once(() => Platform.clearF
 .then(() => { wipe(); return Platform.storage.flush(); }).then(() => location.reload(), () => location.reload());
 };
 
+(() => { const heads = new Map();
+document.querySelectorAll('#settings p.note:not([id]):not(.privline), #settings #remNote, #settings #ydWhere').forEach(n => { let h = n.previousElementSibling; while (h && !h.matches('h2.sec, .remlbl')) h = h.previousElementSibling; if (!h) { const sec = n.closest('section'); h = sec && sec.querySelector('h2.sec, .remlbl'); } if (!h) return; (heads.get(h) || heads.set(h, []).get(h)).push(n); n.hidden = true; });
+heads.forEach((notes, h) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'icon infoi'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', 'About ' + h.textContent.trim());
+b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.2"/></svg>';
+b.onclick = () => { const open = notes[0].hidden; notes.forEach(n => { n.hidden = !open; }); b.setAttribute('aria-expanded', String(open)); }; h.appendChild(b); }); })();
+
 const pad2 = (n) => String(n).padStart(2, '0');
 const dayKey = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -3417,17 +3431,13 @@ const last = hist.length ? hist.reduce((a, x) => (x.at > a.at ? x : a)) : null;
 return { active: s.current, longest: s.longest, days: days.size, last: last ? { title: last.title, when: relDay(last.at, now), at: last.at } : null, streak: s };
 }
 function renderTiles() {
-const h = histGet(), t = historyStats(h, look.goal);
-const tile = (key, label, value, sub, zero, aria) => `<li class="tile2${zero ? ' zero' : ''}" id="tile-${key}"><span class="sr">${esc(aria)}</span><span class="tl" aria-hidden="true">${label}</span><span class="tv${key === 'last' ? ' small' : ''}" aria-hidden="true">${value}</span><span class="ts" aria-hidden="true">${sub}</span></li>`;
+const h = histGet(), t = historyStats(h, look.goal), done = progressStats(h, look.goal).week.doneDays;
+const tile = (key, label, value, zero, aria) => `<li class="tile2${zero ? ' zero' : ''}" id="tile-${key}"><span class="sr">${esc(aria)}</span><span class="tv" aria-hidden="true">${value}</span><span class="tl" aria-hidden="true">${label}</span></li>`;
 const flame = (lit) => `<svg class="flame${lit ? ' lit-static' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5c-3.7 0-6.5-2.6-6.5-6.2 0-2.6 1.4-4.4 2.8-5.9.3 1.5 1 2.5 2.1 2.9C10.2 8.6 11.6 5.3 14.2 2.5c.3 3.3 4.3 5.9 4.3 11.5 0 4.6-2.9 7.5-6.5 7.5z"/></svg>`;
 $('histTiles').innerHTML =
-tile('active', 'Active streak', flame(t.active > 0) + weeksWord(t.active), t.active ? 'in a row at your goal' : 'Starts when you meet your weekly goal', !t.active,
-t.active ? `Active streak: ${weeksWord(t.active)} in a row at your goal` : 'Active streak: none yet. It starts when you meet your weekly goal') +
-tile('longest', 'Longest streak', t.longest ? weeksWord(t.longest) : 'None yet'  , t.longest ? 'your best run so far' : 'Your best run will show here', !t.longest,
-t.longest ? `Longest streak: ${weeksWord(t.longest)}` : 'Longest streak: none yet') +
-tile('days', 'Days completed', String(t.days), t.days === 1 ? 'day with a session' : 'days with a session', !t.days, `Days completed: ${t.days}`) +
-tile('last', 'Last stretch', t.last ? esc(t.last.title) : 'None yet', t.last ? t.last.when : 'Your first routine will show here', !t.last,
-t.last ? `Last stretch: ${t.last.title}, ${t.last.when}` : 'Last stretch: none yet');
+tile('sessions', 'sessions', h.length, !h.length, `Sessions: ${h.length}`) +
+tile('goal', 'this week', `${done}/${look.goal}`, !done, `This week: ${done} of ${look.goal} day${look.goal === 1 ? '' : 's'}`) +
+tile('streak', 'week streak', flame(t.active > 0) + t.active, !t.active, t.active ? `Streak: ${weeksWord(t.active)} in a row` : 'No streak yet');
 }
 function renderAllList(h) {
 const list = [...h].sort((a, b) => b.at - a.at);
@@ -3454,7 +3464,6 @@ const h = histGet(), goal = look.goal;
 const P_ = progressStats(h, goal);
 $('histEmpty').hidden = h.length > 0; $('histBody').hidden = !h.length;
 renderTiles();
-$('histEmptyGoal').textContent = `Your weekly goal is ${goal} day${goal === 1 ? '' : 's'}. You can change it in Settings.`;
 if (!h.length) return;
 const w = P_.week;
 $('wkCount').innerHTML = w.doneDays > goal ? `<b>${w.doneDays}</b> days (goal ${goal})` : `<b>${w.doneDays}</b> of ${goal} day${goal === 1 ? '' : 's'}`;
