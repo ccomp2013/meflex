@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="meflex-sw" content="sw.js">
-<meta name="meflex-version" content="8041ea33a2e4">
+<meta name="meflex-version" content="120952fb44e4">
 <meta name="meflex-voice" content="voice/">
 <title>MeFlex</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -2509,7 +2509,7 @@ $('rList').innerHTML = cur.items.map((it, i) => `<li>
 $('rEdited').hidden = !cur.edited; $('rSaveCopy').hidden = !cur.edited || !!cur.r.custom || !!cur.r.youth;
 }
 function renderRoutine() {
-$('rHealth').hidden = !!store.get('meflex.healthSeen', false);
+{ const need = !!profile.skipped && !store.get('meflex.healthSeen', false); $('rHealth').hidden = !need; $('rInfo').setAttribute('aria-expanded', String(need)); }
 const changed = cur.items.some(it => it.secs !== it.def);
 const ar = {}; cur.items.forEach(it => it.st.areas.forEach(a => { ar[a] = (ar[a] || 0) + 1; }));
 $('rMeta').textContent = [`${cur.items.length} stretches`, AREAS.filter(a => ar[a.id]).sort((x, y) => ar[y.id] - ar[x.id]).slice(0, 2).map(a => a.name.toLowerCase()).join(', '), (changed ? fmtTotal : fmtMin)(secsOf(cur.items))].filter(Boolean).join(' · ');
@@ -3011,7 +3011,7 @@ t = end; i = n.i; phase = n.phase;
 function setRunning(on, { cue = false } = {}) {
 const now = Date.now();
 if (P.running && !on) {
-if (P.phase === 'hold') { P.remaining = Math.max(0, P.endAt - now); P.active += now - P.runFrom; heldStep(P.i, now - P.runFrom); }
+if (P.phase === 'hold') { P.remaining = Math.max(0, P.endAt - now); const e = Math.min(now, P.endAt); P.active += e - P.runFrom; heldStep(P.i, e - P.runFrom); }
 else P.swLeft = Math.max(0, P.endAt - now);
 }
 const wasRunning = P.running;
@@ -3029,7 +3029,7 @@ render();
 }
 function finish(keepEndChime, early) {
 const now = Date.now();
-if (P.running && P.phase === 'hold') { P.active += now - P.runFrom; heldStep(P.i, now - P.runFrom); }
+if (P.running && P.phase === 'hold') { const e = Math.min(now, P.endAt); P.active += e - P.runFrom; heldStep(P.i, e - P.runFrom); }
 P.running = false; cancelAnimationFrame(P.raf); keepAwake(false); coachStop();
 if (!keepEndChime) Sound.stopAll();
 const secs = Math.min(P.active / 1000, secsOf(cur.items));
@@ -3090,7 +3090,7 @@ $('rInfo').onclick = () => { const h = $('rHealth'); h.hidden = !h.hidden; $('rI
 $('voiceTgl').onchange = (e) => { prefs.voice = prefs.coach = e.target.checked; savePrefs(); store.set(VOICE_OFFER_KEY, e.target.checked ? 'yes' : 'no'); };
 function begin() {
 const offer = voiceOfferDue(); $('voiceRow').hidden = !offer; if ($('voiceTgl').checked) $('voiceTgl').checked = false; if (offer) store.set(VOICE_OFFER_KEY, 'seen');
-store.set('meflex.healthSeen', true);
+if (!profile.skipped || (current === 'home' ? !!$('homeHealth') : !$('rHealth').hidden)) store.set('meflex.healthSeen', true);
 Sound.unlock(); try { persistAsk(); } catch (e) {}
 STEPS = cur.items.flatMap((it, si) => (it.st.sides || [null]).map((side, k) => ({ s: it.st, it, si, side, mirror: k === 1 })));
 P.active = 0; P.running = false; P.phase = 'hold'; P.held = new Set(); P.recorded = false;
@@ -3105,6 +3105,7 @@ const trackAbandon = (opts) => cur.r.youth || cur.r.custom ? null : Analytics.tr
 function leaveNow() { trackAbandon(); coachStop(); Sound.stopAll(); setRunning(false); show('routine'); renderRoutine(); }
 let LEAVE_WAS = false;
 function closePlayer() {
+if (P.running && Date.now() >= P.endAt) { catchUp(Date.now()); if (current !== 'player') return; }
 const was = P.running; setRunning(false);
 const secs = Math.min(P.active / 1000, secsOf(cur.items));
 if (secs < 10 || P.recorded) { leaveNow(); return; }
@@ -3694,6 +3695,11 @@ const HOCKEY_WHY = { 'hockey-pre': 'For players, before the game', 'hockey-post'
 function roleIdsToday() { const ids = roleHockeyIds(), today = new Date().toDateString(), h = histGet();
 const done = new Set(h.filter(x => new Date(x.at).toDateString() === today).map(x => x.id));
 return ids.filter(id => !done.has(id)).concat(ids.filter(id => done.has(id))); }
+function skipPlan(r) {
+if (!fbSkips().length) return null;
+const t = tailor(r, { ...tailorPrefs(), kinds: new Set(STRETCHES.map(x => x.kind)), maxLevel: 2, avoid: new Set(), focus: [], target: null, support: false, older: false, hold: null, fb: null });
+return t.items.length >= 3 ? t : { drop: true };
+}
 function recommendationsAll(n = 99) {
 const roleIds = roleIdsToday();
 if (!hasRoutineAnswers()) {
@@ -3701,7 +3707,7 @@ const h = new Date().getHours();
 const [pick, why] = h < 11 ? ['first-light', 'Good for mornings'] : h < 17 ? ['desk-reset', 'A midday reset'] : ['lights-out', 'Winds you down for bed'];
 const ids = roleIds.length ? [...roleIds, pick, 'hip-opener', 'back-ease'] : [pick, h < 17 ? 'hockey-pre' : 'hockey-post', 'hip-opener', 'back-ease', 'stride-reset'];
 return ids.filter((v, i, a) => a.indexOf(v) === i).slice(0, Math.min(n, roleIds.length ? roleIds.length + 3 : 5))
-.map((id) => ({ plan: null, r: R(id), why: HOCKEY_WHY[id] || (id === pick ? why : (R(id).why || catOf(R(id)).blurb)) }));
+.map((id) => ({ plan: skipPlan(R(id)), r: R(id), why: HOCKEY_WHY[id] || (id === pick ? why : (R(id).why || catOf(R(id)).blurb)) })).filter(x => !(x.plan && x.plan.drop));
 }
 const p = tailorPrefs();
 const fits = (r) => (r.cat !== 'band' || p.kinds.has('band')) && (r.cat !== 'loaded' || (p.kinds.has('weight') && p.maxLevel === 2));
@@ -4249,7 +4255,7 @@ else if (p.key !== key) p = { ...p, ids: planPick().map(x => x.r.id), key };
 else return p;
 store.set(PLAN_KEY, p); return p;
 }
-function planRec(id) { const r = R(id); if (!hasRoutineAnswers()) return { r, plan: null, why: r.why || catOf(r).blurb };
+function planRec(id) { const r = R(id); if (!hasRoutineAnswers()) { const sp = skipPlan(r); return { r, plan: sp && !sp.drop ? sp : null, why: r.why || catOf(r).blurb }; }
 const p = tailorPrefs(), t = tailor(r, p); return { r, plan: t, why: whyLine(t, p) }; }
 const planActive = (p, now = Date.now()) => !!p && !p.dismissed && now < p.start + PLAN_DAYS * 864e5;
 function planDone(p) { const h = histGet(); return p.ids.map(id => h.some(x => x.id === id && x.at >= p.start)); }
