@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="meflex-sw" content="sw.js">
-<meta name="meflex-version" content="73e67b7b356a">
+<meta name="meflex-version" content="a81f722e257b">
 <meta name="meflex-voice" content="voice/">
 <title>MeFlex</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -418,6 +418,7 @@ padding: 6px max(16px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area
 .bz { cursor: pointer; outline: none; } .bz > * { fill: var(--muted); fill-opacity: .75; stroke: transparent; stroke-width: 18px; transition: fill .15s; }
 .bz:active > *, .bz:focus-visible > * { fill: var(--accent); fill-opacity: 1; }
 .bmflip { position: absolute; right: 0; top: 0; }
+.voicerow { margin: 0 var(--sp4); border-top: 0; }
 :root[data-theme="navy"] { --bg: #0B1F3A; --raised: #0F2441; --line: #24406A; --ring-track: #1E3557; --accent: #7FD6FF; }
 .lv.beginner { color: var(--lv-b); } .lv.intermediate { color: var(--lv-i); } .lv.advanced { color: var(--lv-a); }
 h1, h2.sec, .title, .q { font-weight: 700; }
@@ -966,7 +967,7 @@ body { position: fixed; top: 0; left: 0; right: 0; height: 100%; height: 100dvh;
 </section>
 
 <section class="screen" id="routine" hidden>
-  <div class="bar"><button class="icon" id="rBack" aria-label="Back"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span></span><button class="icon savebtn" id="rSave" aria-label="Save routine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button></div>
+  <div class="bar"><button class="icon" id="rBack" aria-label="Back"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="icon" id="rInfo" aria-label="Health notice" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.2"/></svg></button><button class="icon savebtn" id="rSave" aria-label="Save routine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button></div>
   <p class="sr" id="rSaveMsg" aria-live="polite"></p>
   <div class="scroll" style="padding-top:2px">
     <div class="meta" id="rMeta"></div>
@@ -988,6 +989,7 @@ body { position: fixed; top: 0; left: 0; right: 0; height: 100%; height: 100dvh;
 
 <section class="screen" id="player" hidden>
   <h1 class="sr" id="playerHead">Now playing</h1>
+  <label class="opt voicerow" id="voiceRow" for="voiceTgl" data-private hidden><span>Voice</span><input type="checkbox" id="voiceTgl" role="switch"></label>
   <div class="bar">
     <button class="icon" id="closeBtn" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="mid" id="count">1 of 6</div>
@@ -1097,15 +1099,6 @@ body { position: fixed; top: 0; left: 0; right: 0; height: 100%; height: 100dvh;
   </div>
 </div>
 
-<div class="sheet" id="voiceSheet" hidden>
-  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="voiceTitle" aria-describedby="voiceText">
-    <div class="grab"></div>
-    <h2 id="voiceTitle" tabindex="-1">Want a voice to tell you when to switch?</h2>
-    <p class="resettext" id="voiceText">MeFlex can say each stretch’s name, when to switch sides, and how to do it, so you don’t need to watch the screen. You can change this any time in Settings, Sound.</p>
-    <button class="cta" id="voiceYes">Yes</button>
-    <button class="ghost" id="voiceNo">Not now</button>
-  </div>
-</div>
 <div class="sheet" id="safetySheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="safetyTitle" aria-describedby="safetyHealth safetyPrivacy safetyPictures">
     <div class="grab"></div>
@@ -2182,7 +2175,7 @@ $('homeDate').textContent = new Date().toLocaleDateString(undefined, { weekday: 
 $('recHead').textContent = hasRoutineAnswers() ? 'Recommended for you' : 'Recommended';
 $('recPrimary').innerHTML = recCard(recs[0], 0, false) + `<button class="cta" id="homeStart" aria-label="Start, ${fmtMin(secsOf(itemsOf(recs[0].r, recs[0].plan ? recs[0].plan.items : undefined)))}">Start</button>`;
 $('homeStart').onclick = () => { if (openRoutine(recs[0].r.id, 'home', recs[0].plan)) begin(); };
-if (!store.get('meflex.healthSeen', false)) $('homeStart').insertAdjacentHTML('afterend', '<p class="note healthline" id="homeHealth" data-safety>General guidance, not medical advice. If you’re pregnant, injured or unsure, check with a doctor first.</p>');
+if (profile.skipped && !store.get('meflex.healthSeen', false)) $('homeStart').insertAdjacentHTML('afterend', '<p class="note healthline" id="homeHealth" data-safety>General guidance, not medical advice. If you’re pregnant, injured or unsure, check with a doctor first.</p>');
 renderHomeProgress(); renderHomeHeader();
 }
 const BM_NECK = ['Neck', 'tight', 'neck', '<rect x="52" y="30" width="16" height="14" rx="6"/>'], BM_SHO = ['Shoulders', 'tight', 'shoulders', '<ellipse cx="30" cy="54" rx="14" ry="9"/><ellipse cx="90" cy="54" rx="14" ry="9"/>'],
@@ -2233,10 +2226,8 @@ $('setBack').onclick = () => { const to = SCREENS.includes(settingsFrom) ? setti
 ({ home: renderHome, explore: renderExplore, library: renderLibrary, history: renderHistory, saved: renderSaved })[to]?.(); show(to); };
 function renderHomeProgress() {
 const h = histGet(), goal = look.goal, el = $('homeProgress');
-if (!h.length) {
-el.innerHTML = `<span class="pgtext"><b>Your week starts here</b><small>Weekly goal: ${goal} day${goal === 1 ? '' : 's'}</small></span>${CHEV}`;
-el.setAttribute('aria-label', 'No sessions yet. Open History'); return;
-}
+if (!h.length) { el.hidden = true; return; }
+el.hidden = false;
 const s = progressStats(h, goal), w = s.week, pct = Math.round(s.meter.score * 100), over = w.doneDays > goal;
 el.innerHTML = `<span class="pgtext"><b>${over ? `${w.doneDays} days` : `${w.doneDays} of ${goal} day${goal === 1 ? '' : 's'}`}<small>this week${over ? ` (goal ${goal})` : ''}</small></b>
       </span>
@@ -2482,7 +2473,8 @@ $('rEdited').hidden = !cur.edited; $('rSaveCopy').hidden = !cur.edited || !!cur.
 function renderRoutine() {
 $('rHealth').hidden = !!store.get('meflex.healthSeen', false);
 const changed = cur.items.some(it => it.secs !== it.def);
-$('rMeta').textContent = `${(changed ? fmtTotal : fmtMin)(secsOf(cur.items))}, ${cur.items.length} stretches`;
+const ar = {}; cur.items.forEach(it => it.st.areas.forEach(a => { ar[a] = (ar[a] || 0) + 1; }));
+$('rMeta').textContent = [`${cur.items.length} stretches`, AREAS.filter(a => ar[a.id]).sort((x, y) => ar[y.id] - ar[x.id]).slice(0, 2).map(a => a.name.toLowerCase()).join(', '), (changed ? fmtTotal : fmtMin)(secsOf(cur.items))].filter(Boolean).join(' · ');
 cur.items.forEach((it, i) => {
 $('secs-' + i).textContent = fmt(it.secs * 1000);
 $('rList').querySelector(`[data-i="${i}"][data-d="-1"]`).disabled = it.secs <= MIN_S;
@@ -3056,15 +3048,10 @@ function coachStop() { if (COACH.i >= 0 && COACH.token === Sound.speechToken && 
 function heldStep(i, ms) { if (ms >= 1000 && STEPS[i]) P.held.add(STEPS[i].si); }
 const VOICE_OFFER_KEY = 'meflex.voiceOffer';
 const voiceOfferDue = () => !store.get(VOICE_OFFER_KEY, null) && !prefs.voice && !prefs.coach && Platform.voice.supported() && histGet().length === 0;
-function voiceOfferAnswer(yes) {
-store.set(VOICE_OFFER_KEY, yes ? 'yes' : 'no');
-if (yes) { prefs.voice = true; prefs.coach = true; savePrefs(); }
-$('voiceSheet').hidden = true; syncSheetInert(); begin();
-}
-$('voiceYes').onclick = () => voiceOfferAnswer(true);
-$('voiceNo').onclick = () => voiceOfferAnswer(false);
+$('rInfo').onclick = () => { const h = $('rHealth'); h.hidden = !h.hidden; $('rInfo').setAttribute('aria-expanded', String(!h.hidden)); };
+$('voiceTgl').onchange = (e) => { prefs.voice = prefs.coach = e.target.checked; savePrefs(); store.set(VOICE_OFFER_KEY, e.target.checked ? 'yes' : 'no'); };
 function begin() {
-if (voiceOfferDue()) { $('voiceSheet').hidden = false; syncSheetInert(); $('voiceTitle').focus(); return; }
+const offer = voiceOfferDue(); $('voiceRow').hidden = !offer; if ($('voiceTgl').checked) $('voiceTgl').checked = false; if (offer) store.set(VOICE_OFFER_KEY, 'seen');
 store.set('meflex.healthSeen', true);
 Sound.unlock(); try { persistAsk(); } catch (e) {}
 STEPS = cur.items.flatMap((it, si) => (it.st.sides || [null]).map((side, k) => ({ s: it.st, it, si, side, mirror: k === 1 })));
@@ -3188,7 +3175,7 @@ $('soundBtn').onclick = () => { syncSheet(); sheet.hidden = false; $('opt-chime'
 $('sheetDone').onclick = () => { sheet.hidden = true; syncSheetInert(); $('soundBtn').focus(); };
 sheet.addEventListener('click', (e) => { if (e.target === sheet) $('sheetDone').click(); });
 
-const SHEET_CANCEL = { voiceSheet: 'voiceNo', safetySheet: 'safetyDone', soundSheet: 'sheetDone', swapSheet: 'swapCancel', restoreSheet: 'rsCancel', discardSheet: 'discardKeep', delSheet: 'delKeep', nameSheet: 'saCancel', resetSheet: 'resetCancel' };
+const SHEET_CANCEL = { safetySheet: 'safetyDone', soundSheet: 'sheetDone', swapSheet: 'swapCancel', restoreSheet: 'rsCancel', discardSheet: 'discardKeep', delSheet: 'delKeep', nameSheet: 'saCancel', resetSheet: 'resetCancel' };
 let SHEET_OPENER = null, SHEET_WAS_OPEN = false;
 function syncSheetInert() { const open = [...document.querySelectorAll('.sheet')].some(s => !s.hidden);
 if (open && !SHEET_WAS_OPEN) SHEET_OPENER = SHEET_FOCUS_BEFORE;
