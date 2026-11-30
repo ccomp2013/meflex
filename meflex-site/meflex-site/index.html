@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="meflex-sw" content="sw.js">
-<meta name="meflex-version" content="d25feeafeb13">
+<meta name="meflex-version" content="5e3cd0156794">
 <meta name="meflex-voice" content="voice/">
 <title>MeFlex</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -281,11 +281,22 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, h3[tabindex="-1"]:focus { outl
 .remtime input { font: inherit; font-size: calc(16px * var(--ts, 1)); color: var(--ink); background: var(--raised); border: 1.5px solid var(--muted); border-radius: 12px; min-height: 44px; padding: 0 12px; color-scheme: dark; }
 .remtime input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .restoremsg { color: var(--muted); font-size: calc(15px * var(--ts, 1)); text-align: left; min-height: 20px; margin: 4px 0 0; }
-.filters { display: grid; gap: 10px; margin-top: 18px; }
+.libsearch { width: 100%; min-height: 48px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); font: inherit; }
+.libsearch::placeholder { color: var(--muted); }
+.libareas { margin-top: 12px; }
+#libArea .fchip[aria-pressed="true"] { background: var(--cream); color: var(--bg); }
+#libFilters { margin-top: 12px; }
+#libFilters summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-inline: 14px; text-align: left; list-style: none; }
+#libFilters summary::-webkit-details-marker { display: none; }
+#libFilters summary::after { content: '⌄'; }
+#libFilters[open] summary::after { transform: rotate(180deg); }
+.filters { display: grid; gap: 8px; margin-top: 10px; }
 .fgroup { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
 .fgroup::-webkit-scrollbar { display: none; }
 .fchip { flex: none; height: 34px; padding: 0 13px; border-radius: 17px; border: 1.5px solid var(--line); font-size: calc(15px * var(--ts, 1)); font-weight: 500; color: var(--muted); }
 .count { color: var(--muted); font-size: calc(15px * var(--ts, 1)); margin: 14px 0 0; font-variant-numeric: tabular-nums; }
+#libBody .lv::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-inline-end: 5px; border-radius: 50%; background: #D8B678; vertical-align: 2px; }
+#libBody .lv.beginner::before { background: #7FB39C; }
 .needs { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 14px; }
 #info .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: -8px 0 6px; }
 #info .tags span { font-size: calc(15px * var(--ts, 1)); font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 12px; padding: 3px 9px; }
@@ -347,11 +358,10 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, h3[tabindex="-1"]:focus { outl
 .calwk, .calgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
 .calwk span { color: var(--muted); font-size: calc(15px * var(--ts, 1)); font-weight: 600; padding: 6px 0; }
 .cd { height: 40px; border-radius: 50%; font-size: calc(15px * var(--ts, 1)); font-variant-numeric: tabular-nums; position: relative; justify-self: center; width: 40px; max-width: 100%; }
-.cd.has { background: var(--ink); color: var(--bg); font-weight: 600; }
+.cd.has { font-weight: 600; }
+.cd.has::after { content: ''; position: absolute; bottom: 4px; left: calc(50% - 2px); width: 4px; height: 4px; border-radius: 50%; background: var(--rust); }
 .cd.today { box-shadow: inset 0 0 0 2px var(--ink); }
-.cd.sel:not(.has) { background: var(--line); }
-.cd.sel.has { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
-.cd.sel.today.has { box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
+.cd.sel { outline: 1px solid var(--muted); outline-offset: -4px; }
 .cd:disabled { color: var(--line); filter: brightness(1.8); cursor: default; }
 .blank .mini { margin-top: 2px; }
 .descform { display: flex; gap: 8px; }
@@ -558,6 +568,19 @@ html, body, button, a, input, label, select, textarea, summary { touch-action: m
 .alllist .an { font-size: var(--fs-body); font-weight: 500; }
 .alllist .ad { color: var(--muted); font-size: var(--fs-small); }
 .alllist .at { color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; text-align: right; max-width: 42%; }
+.histroutines .sec { margin: 0 0 6px; }
+.histprogress > summary { padding-block: 12px; color: var(--muted); cursor: pointer; }
+.histprogress:not([open]) + .cal { margin-top: 4px; }
+.setscroll { padding-top: 4px; }
+.setbrand img { display: block; border-radius: 8px; }
+#setMenu .title { margin: 8px 0 16px; }
+.settopic { display: flex; width: 100%; min-height: 47px; align-items: center; gap: 12px; padding: 8px 14px; text-align: left; border-top: 1px solid var(--line); }
+.settopic:first-child { border-top: 0; }
+.settopic:focus-visible { outline-offset: -3px; }
+.settopic span:first-of-type { flex: 1; }
+.settopic .setversion, .setprivacy { color: var(--muted); }
+.seticon { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.setprivacy { display: flex; align-items: flex-start; gap: 9px; margin-top: 15px; }
 .tabbar { left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(8px + env(safe-area-inset-bottom, 0px)); max-width: 456px; margin: 0 auto;
 border-radius: 24px; border: 1px solid var(--line); padding: 4px; gap: 2px; background: var(--surface); }
 .tabbar button { min-height: 52px; border-radius: 20px; padding: 5px 0 4px; }
@@ -819,12 +842,16 @@ body { position: fixed; top: 0; left: 0; right: 0; height: 100%; height: 100dvh;
 <section class="screen tabbed" id="library" hidden>
   <div class="scroll">
     <div class="libhead"><h1 class="title">Library</h1><button class="libplus" id="libCreate" aria-label="Create routine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <input class="libsearch" id="libSearch" type="search" aria-label="Search stretches" placeholder="Search stretches" autocomplete="off">
+    <div class="fgroup libareas" id="libArea" role="group" aria-label="Body area"></div>
+    <details id="libFilters"><summary class="ghost">Filters (equipment, level)</summary>
+      <div class="filters">
+        <div class="fgroup" role="group" aria-label="Equipment" id="fEquip"></div>
+        <div class="fgroup" role="group" aria-label="Difficulty" id="fLevel"></div>
+      </div>
+    </details>
     <div class="libnote" data-private><p class="libmsg" id="libMsg" role="status" aria-live="polite"></p><button class="textbtn" id="libUndo" hidden>Undo</button></div>
     <h2 class="sec" id="mineHead" hidden>My routines</h2><ul class="rows" id="mineList" data-private aria-labelledby="mineHead"></ul>
-    <div class="filters">
-      <div class="fgroup" role="group" aria-label="Equipment" id="fEquip"></div>
-      <div class="fgroup" role="group" aria-label="Difficulty" id="fLevel"></div>
-    </div>
     <p class="count" id="libCount" aria-live="polite"></p>
     <div id="libBody" data-list></div>
   </div>
@@ -836,26 +863,30 @@ body { position: fixed; top: 0; left: 0; right: 0; height: 100%; height: 100dvh;
     <ul class="tiles" id="histTiles" data-private aria-label="Your stats"></ul>
         <div class="blank" id="histEmpty"><div class="ring0"></div><b>Finish a routine and your week shows here.</b><button class="ghost" id="histBrowse">Browse routines</button></div>
     <div id="histBody" data-private hidden>
-      <div class="pcard">
-        <div class="wkhead" hidden><span class="wkcount" id="wkCount"></span><span class="wknote" id="wkNote"></span></div>
-        <div class="wkdots" id="wkDots" role="img" aria-label="This week, Monday to Sunday"></div>
-        <p class="mini" id="wkSub"></p>
-      </div>
-      <div class="pcard meter">
-        <div class="mring"><svg viewBox="0 0 100 100" aria-hidden="true">
-          <circle cx="50" cy="50" r="42" class="mtrack"/>
-          <circle cx="50" cy="50" r="42" class="mfill" id="mRing" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="1000"/>
-          <line x1="50" y1="2" x2="50" y2="15" class="mmark" transform="rotate(54 50 50)"/>
-        </svg><span class="mpct" id="mPct"></span></div>
-        <div class="mtext"><b>Consistency</b><span class="mtarget">90% target</span><p id="mMsg"></p><details class="mhow"><summary class="mini">How it’s counted</summary><p class="mini" id="mHow"></p></details></div>
-      </div>
+      <details class="histprogress"><summary>Progress details</summary>
+        <div class="pcard">
+          <div class="wkhead" hidden><span class="wkcount" id="wkCount"></span><span class="wknote" id="wkNote"></span></div>
+          <div class="wkdots" id="wkDots" role="img" aria-label="This week, Monday to Sunday"></div>
+          <p class="mini" id="wkSub"></p>
+        </div>
+        <div class="pcard meter">
+          <div class="mring"><svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="42" class="mtrack"/>
+            <circle cx="50" cy="50" r="42" class="mfill" id="mRing" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="1000"/>
+            <line x1="50" y1="2" x2="50" y2="15" class="mmark" transform="rotate(54 50 50)"/>
+          </svg><span class="mpct" id="mPct"></span></div>
+          <div class="mtext"><b>Consistency</b><span class="mtarget">90% target</span><p id="mMsg"></p><details class="mhow"><summary class="mini">How it’s counted</summary><p class="mini" id="mHow"></p></details></div>
+        </div>
+      </details>
       <div class="cal">
         <div class="calhead"><button class="icon" id="calPrev" aria-label="Previous month"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="calMonth"></b><button class="icon" id="calNext" aria-label="Next month"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
         <div class="calwk" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
         <div class="calgrid" id="calGrid"></div>
       </div>
-      <h2 class="sec" id="dayHead"></h2><ul class="rows" id="dayList"></ul><p class="empty" id="dayEmpty">No sessions on this day.</p>
-      <h2 class="sec" id="allHead">All sessions</h2><ul class="alllist" id="allList" aria-labelledby="allHead"></ul>
+      <div id="historyDay" hidden>
+        <h2 class="sec" id="dayHead"></h2><ul class="rows" id="dayList"></ul><p class="empty" id="dayEmpty">No sessions on this day.</p>
+      </div>
+      <div class="pcard histroutines"><h2 class="sec" id="allHead">Past routines</h2><ul class="alllist" id="allList" data-list aria-labelledby="allHead"></ul></div>
     </div>
   </div>
 </section>
@@ -894,88 +925,119 @@ body { position: fixed; top: 0; left: 0; right: 0; height: 100%; height: 100dvh;
 
 <section class="screen tabbed" id="settings" hidden>
   <div class="bar"><button class="icon" id="setBack" aria-label="Back"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span></span><span></span></div>
-  <div class="scroll" style="padding-top:4px">
-    <h1 class="title">Settings</h1>
-    <h2 class="sec" id="avHead">Profile icon</h2>
-    <div class="avatars" id="setAvatar" role="radiogroup" aria-labelledby="avHead" data-private></div>
-    <h2 class="sec">Sound</h2><div class="group" id="setSound"></div>
-    <p class="note">Release a slider to hear that sound. These are the same switches as the speaker button in the player.</p>
-    <section aria-labelledby="appearanceHead">
-    <h2 class="sec" id="appearanceHead">Appearance</h2>
-    <p class="remlbl" id="themeLabel">Theme</p>
-    <div class="segs" id="setTheme" role="radiogroup" aria-labelledby="themeLabel"></div>
-    <div id="textSec" data-web-only>
-      <p class="remlbl" id="textLabel">Text size</p>
-      <div class="segs" id="setText" role="radiogroup" aria-labelledby="textLabel"></div>
-      <p class="note">Makes the words larger everywhere in MeFlex. Kept only on this device.</p>
+  <div class="scroll setscroll">
+    <div id="setMenu">
+      <div class="setbrand"><img src="data:image/webp;base64,UklGRqYCAABXRUJQVlA4IJoCAABQDgCdASo4ADgAPmEqkUakIiGhKBgLUIAMCUAY07D5ANspz1XRmdSNvM37azU17N+QGUG+v8IO0V/bPyI4Am3q2azKvGn9DewL+sv/D64nooG7WsBP6MPQWKt164ni2uLrZ64eTUf4CkXJ0kv2Qk27EYVYrztrKVchugAA/vue9/ih7v/UkH/g2SKa+UYSLiiv1UNYn/JG2VnT4exRpxh92dQXu/9KY4GXo0hsg4ibfsHb56mmYNhW8zO51Q8C22+PHoE2ZP9b2oUQiJaxR9iA/FV5Ewua/0ufK/96m+Qv4r/a74R59C4P5cIF9P57Sw+x6GBxSn6P7pRwpCteZZiTHFIriU3OKbVEoBNCaEaR8B0T/Y8vmcQdOGNebaS9r4PMp/wVo90HrBwJa95wELw1XB8NgTW10uOT0Rj7mUyEkyaRyUv4SLenqG42bLzrD8d+PrSn6r3FGja9oRBUHuef6nV8kp0HEffmNLfGOBCjRyzH/ME5q9vUCYM98O0xp4Gm7/Ok2CcWduNcu38CWAKvIU05O1BjU4EVGR9FW7/8C+xLjagLz4J6WYcP1ozf9Qi3j75/BMPAnG91oqtxLnGOAfPisCimHdwF5psI6tUeVJpIWuMzxF7cm8GMR9Tpe06YzlSl1QhtZnpBzzVIX4CAzzq+s8E8nlYVJm74MqZKkLA/FdjhCEaCS8QDUdtTgSo79TiYi54yHd4r7xMSOFzRn8PQ12xmQbuSGtucqjKKPnkH2/1d9WWUHDsT33V/kRYk7Lp8scef0zZu/RHfAjIxadufR+93GS9/9phtXHX7htMDWkVA/DHsAYW21/DkcdMrKc2AWR8b39+lvSukUdvToakME14gu/N2C+EN9jGdr/uB7FJApfQAAAA=" width="28" height="28" alt=""></div>
+      <h1 class="title" id="setTitle" tabindex="-1">Settings</h1>
+      <div class="group" id="setTopics"></div>
+      <p class="setprivacy"><svg class="seticon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2"/></svg><span>Your progress stays on this device. You're in control of your data.</span></p>
     </div>
+    <section data-setting-panel="sound" hidden>
+      <h2 class="title" tabindex="-1">Sound</h2>
+      <h2 class="sec">Chimes and ticks</h2><div class="group" id="setSound"></div>
+      <p class="note">Release a slider to hear that sound. These are the same switches as the speaker button in the player.</p>
     </section>
-    <section id="colorsSec">
-    <h2 class="sec">Colors</h2>
-    <div class="preview" id="setPreview" role="img" aria-label="Preview of the chosen colors"></div>
-    <div id="setLook"></div>
+    <section data-setting-panel="voice" hidden>
+      <h2 class="title" tabindex="-1">Voice</h2>
+      <div class="group" id="setVoice"></div>
     </section>
-    <h2 class="sec">Goal and reminders</h2>
-    <div class="segs" id="setGoal" role="radiogroup" aria-label="Weekly goal, days a week"></div>
-    <p class="note">Days a week you aim to stretch. History compares each week, and your 4-week consistency, with this goal.</p>
-    <section id="remSec" aria-labelledby="remHead" data-private>
-      <p class="remlbl" id="remHead">Reminders</p>
-      <p class="remlbl" id="remDaysLbl">Days</p>
-      <div class="remdays" id="remDays" role="group" aria-labelledby="remDaysLbl"></div>
-      <label class="remtime" for="remTime"><span>Time</span><input type="time" id="remTime" value="08:00"></label>
-      <p class="note" id="remNote">This adds a repeating event to your phone’s calendar. MeFlex can’t send notifications itself; your calendar reminds you. To stop the reminders, delete the event in your calendar app.</p>
-      <button class="ghost wide" id="remAdd" aria-describedby="remNote">Add to my calendar</button>
-      <button class="ghost wide" id="remOff" hidden>Turn off reminders</button>
-      <p class="restoremsg" id="remMsg" role="status"></p>
+    <section data-setting-panel="appearance" hidden>
+      <h2 class="title" id="appearanceHead" tabindex="-1">Appearance</h2>
+      <p class="remlbl" id="themeLabel">Theme</p>
+      <div class="segs" id="setTheme" role="radiogroup" aria-labelledby="themeLabel"></div>
+      <div id="textSec" data-web-only>
+        <p class="remlbl" id="textLabel">Text size</p>
+        <div class="segs" id="setText" role="radiogroup" aria-labelledby="textLabel"></div>
+        <p class="note">Makes the words larger everywhere in MeFlex. Kept only on this device.</p>
+      </div>
+      <section id="colorsSec">
+        <h2 class="sec">Colors</h2>
+        <div class="preview" id="setPreview" role="img" aria-label="Preview of the chosen colors"></div>
+        <div id="setLook"></div>
+      </section>
+      <h2 class="sec" id="avHead">Profile icon</h2>
+      <div class="avatars" id="setAvatar" role="radiogroup" aria-labelledby="avHead" data-private></div>
     </section>
-    <h2 class="sec">Timing</h2>
-    <p class="remlbl">Default hold</p>
-    <div class="segs" id="setHold" role="radiogroup" aria-label="Default hold"></div>
-    <p class="note">Used for every stretch, on each side. A time you set inside a routine still wins.</p>
-    <div class="group"><label class="opt" for="set-countdown" style="border-top:0"><span>Start countdown<small>3, 2, 1 before the first stretch</small></span><input type="checkbox" id="set-countdown" role="switch"></label></div>
-    <h3 class="setlabel" id="gapLabel">Head start between stretches</h3>
-    <div class="segs" id="setGap" role="radiogroup" aria-labelledby="gapLabel"></div>
-    <p class="note">A short head start before each new stretch: its picture and time show while a small bubble counts down, then the timer starts. The 3-second switch between the two sides of a stretch always stays. The head start never counts toward your time.</p>
-    <h2 class="sec">Your setup</h2>
-    <div class="group" id="setProfile" data-private><dl class="profile" id="profileRows"></dl></div>
-    <p class="note">Stored only on this device. Never sent anywhere.</p>
-    <button class="ghost" id="profileEdit" style="width:100%">Change answers</button>
-    <h2 class="sec">Privacy</h2>
-    <p class="note" id="privNone" hidden>MeFlex collects nothing: no usage data and no recordings. Everything you do stays on this device.</p>
-    <div class="group" id="privGroup"><label class="opt" for="set-analytics" style="border-top:0"><span>Share anonymous usage data<small>Which routines you start, finish or stop early, plus screen recordings with all text hidden. Never your name, email or location.</small></span><input type="checkbox" id="set-analytics" role="switch"></label></div>
-    <button class="ghost" id="safetyBtn" aria-haspopup="dialog">Privacy and safety</button>
-    <button class="ghost" id="restoreBtn">Restore defaults</button>
-    <p class="restoremsg" id="restoreMsg" aria-live="polite"></p>
-    <p class="note" style="text-align:center;margin-inline:auto">Restores sound, <span id="restoreColors">colors, </span>timing, default hold and weekly goal. Your routine times and history stay.</p>
-    <section id="offlineSec" aria-labelledby="offlineHead" data-web-only hidden>
-      <h2 class="sec" id="offlineHead">Offline</h2>
-      <div class="group offlinebox"><p id="offlineState" aria-live="polite"></p><p id="offlineNow" hidden>You’re offline right now. Everything still works.</p></div>
-      <p class="note">After MeFlex has opened once with a signal, it opens and works without one: routines, the player, History, Saved, your own routines, ladders and Describe. If MeFlex isn’t opened for a while, your iPhone may remove this offline copy; it downloads again the next time MeFlex opens with a signal.</p>
-      <p class="note" id="offlineVer"></p>
+    <section data-setting-panel="goal" hidden>
+      <h2 class="title" tabindex="-1">Goal and reminders</h2>
+      <h2 class="sec">Weekly goal</h2>
+      <div class="segs" id="setGoal" role="radiogroup" aria-label="Weekly goal, days a week"></div>
+      <p class="note">Days a week you aim to stretch. History compares each week, and your 4-week consistency, with this goal.</p>
+      <section id="remSec" aria-labelledby="remHead" data-private>
+        <p class="remlbl" id="remHead">Reminders</p>
+        <p class="remlbl" id="remDaysLbl">Days</p>
+        <div class="remdays" id="remDays" role="group" aria-labelledby="remDaysLbl"></div>
+        <label class="remtime" for="remTime"><span>Time</span><input type="time" id="remTime" value="08:00"></label>
+        <p class="note" id="remNote">This adds a repeating event to your phone’s calendar. MeFlex can’t send notifications itself; your calendar reminds you. To stop the reminders, delete the event in your calendar app.</p>
+        <button class="ghost wide" id="remAdd" aria-describedby="remNote">Add to my calendar</button>
+        <button class="ghost wide" id="remOff" hidden>Turn off reminders</button>
+        <p class="restoremsg" id="remMsg" role="status"></p>
+      </section>
     </section>
-    <section id="yourData" aria-labelledby="ydHead" data-private>
-      <h2 class="sec" id="ydHead">Your data</h2>
-      <p class="note" id="ydWhere">History, your routines, Saved and your settings are kept only in this browser on this phone. A backup is a file you keep yourself; it never leaves your phone unless you share it.</p>
-      <p class="ydstate" id="ydPersist"></p>
-      <p class="ydnudge" id="ydNudge" hidden></p>
-      <button class="ghost wide" id="ydBackup">Back up my data</button>
-      <button class="ghost wide" id="ydShare" hidden>Share a backup…</button>
-      <button class="ghost wide" id="ydRestore">Restore from a backup</button>
-      <input type="file" id="ydFile" accept="application/json,.json" hidden tabindex="-1" aria-hidden="true">
-      <p class="note" id="ydLast"></p>
-      <p class="restoremsg" id="ydMsg" role="status" aria-live="polite" tabindex="-1"></p>
-      <div id="ydUndoRow" hidden><button class="ghost wide" id="ydUndo">Undo the restore</button></div>
-      <details class="ydtip" data-web-only><summary>Add MeFlex to your Home Screen (iPhone)</summary>
-        <ol class="tipsteps"><li>Open MeFlex in Safari.</li><li>Tap Share, the square with an arrow.</li><li>Tap Add to Home Screen, then Add.</li></ol></details>
+    <section data-setting-panel="timing" hidden>
+      <h2 class="title" tabindex="-1">Timing</h2>
+      <p class="remlbl">Default hold</p>
+      <div class="segs" id="setHold" role="radiogroup" aria-label="Default hold"></div>
+      <p class="note">Used for every stretch, on each side. A time you set inside a routine still wins.</p>
+      <div class="group"><label class="opt" for="set-countdown" style="border-top:0"><span>Start countdown<small>3, 2, 1 before the first stretch</small></span><input type="checkbox" id="set-countdown" role="switch"></label></div>
+      <h3 class="setlabel" id="gapLabel">Head start between stretches</h3>
+      <div class="segs" id="setGap" role="radiogroup" aria-labelledby="gapLabel"></div>
+      <p class="note">A short head start before each new stretch: its picture and time show while a small bubble counts down, then the timer starts. The 3-second switch between the two sides of a stretch always stays. The head start never counts toward your time.</p>
     </section>
-    <h2 class="sec">Help</h2>
-    <div class="group"><label class="opt" id="healthRow" for="healthTgl" hidden><span>Save to Apple Health<small>Minutes only. Off until you turn it on.</small></span><input type="checkbox" id="healthTgl" role="switch" data-private></label></div>
-    <div class="group"><label class="opt" id="reviewRow" aria-disabled="true"><span>Enjoying MeFlex? Leave a review<small>Available after launch</small></span></label></div>
-    <h2 class="sec">Start over</h2>
-    <button class="ghost danger" id="resetAppBtn">Reset app and show setup again</button>
-    <p class="note">Deletes your setup answers, history, routine times and settings on this device.</p>
-      <p class="note privline" data-safety>Answers, history and routines stay on this device.</p>
-      <details class="credits" id="credits"><summary>Credits</summary><p class="note">Body map shapes from body-muscles by Ivan Vulović, Apache License 2.0.</p></details>
+    <section data-setting-panel="setup" hidden>
+      <h2 class="title" tabindex="-1">Your setup</h2>
+      <h2 class="sec">Your answers</h2>
+      <div class="group" id="setProfile" data-private><dl class="profile" id="profileRows"></dl></div>
+      <p class="note">Stored only on this device. Never sent anywhere.</p>
+      <button class="ghost" id="profileEdit" style="width:100%">Change answers</button>
+    </section>
+    <section data-setting-panel="data" hidden>
+      <h2 class="title" tabindex="-1">Your data</h2>
+      <section id="yourData" aria-labelledby="ydHead" data-private>
+        <h2 class="sec" id="ydHead">Backups</h2>
+        <p class="note" id="ydWhere">History, your routines, Saved and your settings are kept only in this browser on this phone. A backup is a file you keep yourself; it never leaves your phone unless you share it.</p>
+        <p class="ydstate" id="ydPersist"></p>
+        <p class="ydnudge" id="ydNudge" hidden></p>
+        <button class="ghost wide" id="ydBackup">Back up my data</button>
+        <button class="ghost wide" id="ydShare" hidden>Share a backup…</button>
+        <button class="ghost wide" id="ydRestore">Restore from a backup</button>
+        <input type="file" id="ydFile" accept="application/json,.json" hidden tabindex="-1" aria-hidden="true">
+        <p class="note" id="ydLast"></p>
+        <p class="restoremsg" id="ydMsg" role="status" aria-live="polite" tabindex="-1"></p>
+        <div id="ydUndoRow" hidden><button class="ghost wide" id="ydUndo">Undo the restore</button></div>
+        <details class="ydtip" data-web-only><summary>Add MeFlex to your Home Screen (iPhone)</summary>
+          <ol class="tipsteps"><li>Open MeFlex in Safari.</li><li>Tap Share, the square with an arrow.</li><li>Tap Add to Home Screen, then Add.</li></ol></details>
+      </section>
+      <h2 class="sec">Privacy</h2>
+      <p class="note" id="privNone" hidden>MeFlex collects nothing: no usage data and no recordings. Everything you do stays on this device.</p>
+      <div class="group" id="privGroup"><label class="opt" for="set-analytics" style="border-top:0"><span>Share anonymous usage data<small>Which routines you start, finish or stop early, plus screen recordings with all text hidden. Never your name, email or location.</small></span><input type="checkbox" id="set-analytics" role="switch"></label></div>
+      <button class="ghost" id="restoreBtn">Restore defaults</button>
+      <p class="restoremsg" id="restoreMsg" aria-live="polite"></p>
+      <p class="note" style="text-align:center;margin-inline:auto">Restores sound, <span id="restoreColors">colors, </span>timing, default hold and weekly goal. Your routine times and history stay.</p>
+      <h2 class="sec">Start over</h2>
+      <button class="ghost danger" id="resetAppBtn">Reset app and show setup again</button>
+      <p class="note">Deletes your setup answers, history, routine times and settings on this device.</p>
+    </section>
+    <section data-setting-panel="help" hidden>
+      <h2 class="title" tabindex="-1">Help</h2>
+      <div class="group"><label class="opt" id="reviewRow" aria-disabled="true"><span>Enjoying MeFlex? Leave a review<small>Available after launch</small></span></label></div>
+    </section>
+    <section data-setting-panel="legal" hidden>
+      <h2 class="title" tabindex="-1">Legal</h2>
+      <button class="ghost" id="safetyBtn" aria-haspopup="dialog">Privacy and safety</button>
+        <p class="note privline" data-safety>Answers, history and routines stay on this device.</p>
+        <details class="credits" id="credits"><summary>Credits</summary><p class="note">Body map shapes from body-muscles by Ivan Vulović, Apache License 2.0.</p></details>
+    </section>
+    <section data-setting-panel="version" hidden>
+      <h2 class="title" tabindex="-1">Version</h2>
+      <p>v1.0.0</p>
+      <section id="offlineSec" aria-labelledby="offlineHead" data-web-only hidden>
+        <h2 class="sec" id="offlineHead">Offline</h2>
+        <div class="group offlinebox"><p id="offlineState" aria-live="polite"></p><p id="offlineNow" hidden>You’re offline right now. Everything still works.</p></div>
+        <p class="note">After MeFlex has opened once with a signal, it opens and works without one: routines, the player, History, Saved, your own routines, ladders and Describe. If MeFlex isn’t opened for a while, your iPhone may remove this offline copy; it downloads again the next time MeFlex opens with a signal.</p>
+        <p class="note" id="offlineVer"></p>
+      </section>
+    </section>
   </div>
 </section>
 
@@ -2105,18 +2167,17 @@ const QUICK_S = 240;
 const isQuick = (r) => routineSecs(r) <= QUICK_S;
 
 const SCREENS = ['home', 'explore', 'list', 'library', 'history', 'saved', 'settings', 'routine', 'player', 'info', 'done', 'setup', 'hockey', 'builder', 'ladder', 'series', 'plus'];
-const tabOf = (id) => id === 'settings' ? TABBED[settingsFrom] || 'home' : TABBED[id];
 const TABBED = { home: 'home', explore: 'explore', list: 'explore', hockey: 'explore', ladder: 'explore', series: 'explore', library: 'library', history: 'history', saved: 'library' };
 let current = 'home';
 function show(id) {
 if (id !== current) showMeStop();
 SCREENS.forEach(s => { $(s).hidden = s !== id; });
 current = id;
-$('tabbar').hidden = !tabOf(id);
+$('tabbar').hidden = !TABBED[id] && id !== 'settings';
 try { updateNotice(); } catch (e) {}
 Analytics.quiet(!!(cur && cur.r.youth && (['routine', 'player', 'done'].includes(id) || (id === 'info' && ['routine', 'player'].includes(infoFrom)))));
 requestAnimationFrame(() => placeBubble(currentTabButton()));
-document.querySelectorAll('#tabbar button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === tabOf(id) ? 'page' : 'false'));
+document.querySelectorAll('#tabbar button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === TABBED[id] ? 'page' : 'false'));
 const a = document.activeElement; if (!a || a === document.body || a.closest('[hidden]')) { const scr = $(id), h = scr && (scr.querySelector('h1') || scr.querySelector('h2'));
 const t = h && h.getClientRects().length ? h : scr && [...scr.querySelectorAll('button, input, select, a[href]')].find(e => e.getClientRects().length && !e.disabled);
 if (t) { if (t === h && !h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } }
@@ -2236,7 +2297,10 @@ $('homeDots').innerHTML = weekDotsHTML(days); $('homeDots').setAttribute('aria-l
 }
 $('homeStreak').onclick = () => { renderHistory(); show('history'); };
 let settingsFrom = 'home';
-function openSettings(from = current) { if (from !== 'settings' && from !== 'setup') settingsFrom = from; renderSettings(); show('settings'); $('settings').querySelector('.scroll').scrollTop = 0; }
+function openSettings(from = current, topic = '') {
+if (from !== 'settings' && from !== 'setup') settingsFrom = from;
+renderSettings(); show('settings'); showSettingTopic(topic);
+}
 $('homeProfile').onclick = () => openSettings('home');
 const AV_INK = '#0E1113';
 const AVATARS = [
@@ -2260,7 +2324,12 @@ return a[2] ? `<svg class="av" viewBox="0 0 24 24" aria-hidden="true"><circle cx
 }
 function renderAvatar() { $('homeProfile').innerHTML = avatarSvg(avatarId()); }
 renderAvatar();
-$('setBack').onclick = () => { const to = SCREENS.includes(settingsFrom) ? settingsFrom : 'home';
+$('setBack').onclick = () => {
+if (settingTopic) {
+const row = document.querySelector(`[data-setting-topic="${settingTopic}"]`);
+showSettingTopic(); row.focus(); return;
+}
+const to = SCREENS.includes(settingsFrom) ? settingsFrom : 'home';
 ({ home: renderHome, explore: renderExplore, library: renderLibrary, history: renderHistory, saved: renderSaved })[to]?.(); show(to); };
 function renderHomeProgress() {
 const h = histGet(), goal = look.goal, el = $('homeProgress');
@@ -2430,21 +2499,35 @@ return `<li><button class="row lstep" data-routine="${r.id}"${state === 'next' ?
 }
 $('seriesBack').onclick = () => { renderExplore(); show('explore'); const f = SERIES_OPEN && document.querySelector(`#explore [data-series="${SERIES_OPEN}"]`); if (f) f.focus(); };
 
-const libFilter = { kind: 'all', level: 'all' };
+const libAreas = { hips: 'Hips', groin: 'Groin', back: 'Back', shoulders: 'Shoulders' };
+AREAS.forEach(({ id, name }) => { libAreas[id] = name; });
+const libFilter = { kind: 'all', level: 'all', area: 'all' };
 const chips = (opts, key) => Object.entries({ all: 'All', ...opts }).map(([v, n]) => `<button class="fchip" data-f="${key}" data-v="${v}" aria-pressed="${libFilter[key] === v}">${n}</button>`).join('');
 function renderLibrary() {
 const mine = myRoutines(); $('mineHead').hidden = !mine.length; $('mineList').innerHTML = mine.map(routineRow).join('');
-$('fEquip').innerHTML = chips({ body: 'None', band: 'Band', weight: 'Dumbbells' }, 'kind') + '<button class="fchip" id="libSaved">Saved</button>'; $('fLevel').innerHTML = chips(LEVELS, 'level');
-const hit = STRETCHES.filter(s => (libFilter.kind === 'all' || s.kind === libFilter.kind) && (libFilter.level === 'all' || s.level === libFilter.level));
-$('libCount').textContent = hit.length === STRETCHES.length ? `${hit.length} exercises` : `${hit.length} of ${STRETCHES.length} exercises`;
+$('libArea').innerHTML = chips(libAreas, 'area');
+$('fEquip').innerHTML = chips({ body: 'None', band: 'Band', weight: 'Dumbbells' }, 'kind') + '<button class="fchip" id="libSaved">Saved</button>';
+$('fLevel').innerHTML = chips(LEVELS, 'level');
+renderLibraryResults();
+}
+function renderLibraryResults() {
+const { area, kind, level } = libFilter;
+const query = $('libSearch').value.trim().toLowerCase();
+const hit = STRETCHES.filter(s => (kind === 'all' || s.kind === kind) && (level === 'all' || s.level === level) &&
+(area === 'all' || s.areas.includes(area) || (area === 'groin' && /groin|inner thigh|adductor/i.test(s.focus))) &&
+(!query || `${s.name} ${s.focus}`.toLowerCase().includes(query)));
+$('libCount').textContent = `${hit.length} ${hit.length === 1 ? 'stretch' : 'stretches'}`;
 $('libBody').innerHTML = hit.length ? Object.entries(KINDS).map(([k, name]) => {
 const sts = hit.filter(s => s.kind === k);
 return sts.length ? `<h2 class="sec">${name} <span>(${sts.length})</span></h2><ul class="rows">${sts.map(stretchRow).join('')}</ul>` : '';
-}).join('') : '<p class="empty">No exercises match both filters.</p>';
+}).join('') : '<p class="empty">No stretches found.</p>';
 }
-document.querySelector('#library .filters').addEventListener('click', (e) => {
-const b = e.target.closest('.fchip'); if (!b) return;
-libFilter[b.dataset.f] = b.dataset.v; renderLibrary();
+$('libSearch').addEventListener('input', renderLibraryResults);
+$('library').addEventListener('click', (e) => {
+const b = e.target.closest('[data-f]'); if (!b) return;
+libFilter[b.dataset.f] = b.dataset.v;
+b.parentElement.querySelectorAll('[data-f]').forEach(chip => chip.setAttribute('aria-pressed', chip === b));
+renderLibraryResults();
 });
 
 const HIST_KEY = 'meflex.history';
@@ -3300,14 +3383,42 @@ const SOUND_ROWS = [
 ['coach', 'Coach reads guidance', 'Reads the stretch’s instructions once, calmly, at the start. Uses the voice volume.', null],
 ];
 const SPEECH_OK = !!Platform.voice.supported();
-$('setSound').innerHTML = SOUND_ROWS.map(([k, name, help, vk]) => `
+const soundRow = ([k, name, help, vk]) => `
   <div class="setrow">
     <label class="opt" for="set-${k}"><span>${name}<small id="help-${k}">${k === 'coach' && !SPEECH_OK ? 'This browser can’t read aloud, so this is off.' : help}</small></span><input type="checkbox" id="set-${k}" role="switch" aria-describedby="help-${k}"${k === 'coach' && !SPEECH_OK ? ' disabled' : ''}></label>
     ${vk ? `<div class="vol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/></svg>
       <input type="range" id="vol-${k}" min="0" max="100" step="5" aria-label="${name} volume"><output id="volv-${k}"></output></div>` : ''}
     ${k === 'chime' ? `<p class="setlabel" id="chimeStyleLabel">Chime style</p><div class="segs" id="setChimeStyle" role="radiogroup" aria-labelledby="chimeStyleLabel">${Object.entries(CHIME_STYLES).map(([v, s]) =>
 `<label class="seg"><input type="radio" name="chimeStyle" id="chimeStyle-${v}" value="${v}"><span>${s.name}</span></label>`).join('')}</div>` : ''}
-  </div>`).join('');
+  </div>`;
+$('setSound').innerHTML = SOUND_ROWS.slice(0, 2).map(soundRow).join('');
+$('setVoice').innerHTML = SOUND_ROWS.slice(2).map(soundRow).join('');
+
+const settingTopics = [
+['sound', 'Sound', 'M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10'],
+['voice', 'Voice', 'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM6 11a6 6 0 0 0 12 0m-6 6v4m-3 0h6'],
+['appearance', 'Appearance', 'M3 5h18v12H3zM8 21h8m-4-4v4'],
+['goal', 'Goal and reminders', 'M4 6h16v14H4zM8 3v6m8-6v6M4 10h16m-11 5 2 2 4-4'],
+['timing', 'Timing', 'M12 12V7m0 5 3 2m5-2a8 8 0 1 1-16 0 8 8 0 0 1 16 0z'],
+['setup', 'Your setup', 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21v-1a8 6 0 0 1 16 0v1'],
+['data', 'Your data', 'M4 8h16v12H4zM3 4h18v4H3zM10 12h4'],
+['help', 'Help', 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3v.1'],
+['legal', 'Legal', 'M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6'],
+['version', 'Version', 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM12 11v5m0-8v.1'],
+];
+$('setTopics').innerHTML = settingTopics.map(([key, label, path]) => `<button class="settopic" data-setting-topic="${key}"><svg class="seticon" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg><span>${label}</span>${key === 'version' ? ' <span class="setversion">v1.0.0</span>' : ''}${CHEV}</button>`).join('');
+let settingTopic = '';
+function showSettingTopic(topic = '') {
+settingTopic = topic;
+$('setMenu').hidden = !!topic;
+document.querySelectorAll('[data-setting-panel]').forEach(panel => { panel.hidden = panel.dataset.settingPanel !== topic; });
+$('settings').querySelector('.scroll').scrollTop = 0;
+(topic ? document.querySelector(`[data-setting-panel="${topic}"] h2`) : $('setTitle')).focus({ preventScroll: true });
+}
+$('setTopics').addEventListener('click', e => {
+const button = e.target.closest('[data-setting-topic]');
+if (button) showSettingTopic(button.dataset.settingTopic);
+});
 const swatchGroup = (key, label, fill) => `<fieldset class="swatches"><legend>${label}</legend><div>${OPTIONS[key].map(([val, name], i) =>
 `<label class="sw" title="${name}"><input type="radio" name="${key}" id="${key}-${i}" value="${i}" aria-label="${name}"><span style="${fill(val)}">${val === 'mixed' ? '<i></i>' : ''}</span></label>`).join('')}</div></fieldset>`;
 $('setLook').innerHTML =
@@ -3429,9 +3540,6 @@ heads.forEach((notes, h) => { const b = document.createElement('button'); b.type
 b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.2"/></svg>';
 b.onclick = () => { const open = notes[0].hidden; notes.forEach(n => { n.hidden = !open; }); b.setAttribute('aria-expanded', String(open)); }; h.appendChild(b); }); })();
 
-(function () { const row = $('healthRow'), tgl = $('healthTgl'); row.hidden = !Platform.isNativeApp(); tgl.checked = store.get('meflex.appleHealth', 'off') === 'on';
-tgl.addEventListener('change', () => { store.set('meflex.appleHealth', tgl.checked ? 'on' : 'off'); }); })();
-
 const pad2 = (n) => String(n).padStart(2, '0');
 const dayKey = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -3510,13 +3618,12 @@ tile('streak', 'week streak', flame(t.active > 0) + t.active, !t.active, t.activ
 }
 function renderAllList(h) {
 const list = [...h].sort((a, b) => b.at - a.at);
-$('allHead').textContent = `All sessions (${list.length})`;
 $('allList').innerHTML = list.map(x => { const d = new Date(x.at), r = R(x.id);
 const date = d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) }) + ', ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-return `<li><button ${r ? `data-routine="${r.id}"` : 'disabled'} aria-label="${esc(x.title)}${r && needsPlus(r.id) ? ', Plus' : ''}, ${esc(date)}, ${fmtTotal(x.secs)} stretched${histComplete(x) ? '' : ', partial session'}"><span class="al"><span class="an">${esc(x.title)}${r ? plusTag(r.id) : ''}</span><span class="ad">${date}</span></span><span class="at">${fmtTotal(x.secs)}${histComplete(x) ? '' : ', partial'}</span></button></li>`; }).join('');
+return `<li><button ${r ? `data-routine="${r.id}"` : 'disabled'} aria-label="${esc(x.title)}${r && needsPlus(r.id) ? ', Plus' : ''}, ${esc(date)}, ${fmtTotal(x.secs)} stretched${histComplete(x) ? '' : ', partial session'}"><span class="al"><span class="an">${esc(x.title)}${r ? plusTag(r.id) : ''}</span><span class="ad">${date}</span></span><span class="at">${fmtTotal(x.secs)}${histComplete(x) ? '' : ', partial'}</span>${r ? CHEV : ''}</button></li>`; }).join('');
 }
 
-const CAL = { y: null, m: null, sel: null };
+const CAL = { y: null, m: null, sel: null, detail: false };
 function histRow(x) {
 const r = R(x.id), cover = r ? art(BY_ID[r.items[0][0]]) : '';
 const tm = new Date(x.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
@@ -3564,19 +3671,26 @@ const lead = (first.getDay() + 6) % 7, todayKey = dayKey(now);
 let cells = '<span></span>'.repeat(lead);
 for (let n = 1; n <= days; n++) {
 const d = new Date(CAL.y, CAL.m, n), k = dayKey(d), list = P_.byDay.get(k) || [];
+const selected = CAL.detail && k === CAL.sel;
 const label = d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) + (list.length ? `, ${list.length} session${list.length === 1 ? '' : 's'}` : '');
-cells += `<button class="cd${list.length ? ' has' : ''}${k === todayKey ? ' today' : ''}${k === CAL.sel ? ' sel' : ''}" data-day="${k}" aria-label="${label}" aria-pressed="${k === CAL.sel}"${d > now ? ' disabled' : ''}>${n}</button>`;
+cells += `<button class="cd${list.length ? ' has' : ''}${k === todayKey ? ' today' : ''}${selected ? ' sel' : ''}" data-day="${k}" aria-label="${label}" aria-pressed="${selected}"${d > now ? ' disabled' : ''}>${n}</button>`;
 }
 $('calGrid').innerHTML = cells;
 const [y, mo, da] = CAL.sel.split('-').map(Number), selDate = new Date(y, mo - 1, da);
 const list = P_.byDay.get(CAL.sel) || [];
+$('historyDay').hidden = !CAL.detail;
 $('dayHead').textContent = dayLabel(selDate);
 $('dayList').innerHTML = list.map(histRow).join('');
 $('dayEmpty').hidden = list.length > 0;
 }
 $('calPrev').onclick = () => { CAL.m--; if (CAL.m < 0) { CAL.m = 11; CAL.y--; } renderHistory(); };
 $('calNext').onclick = () => { CAL.m++; if (CAL.m > 11) { CAL.m = 0; CAL.y++; } renderHistory(); };
-$('calGrid').addEventListener('click', (e) => { const b = e.target.closest('[data-day]'); if (!b) return; CAL.sel = b.dataset.day; renderHistory(); });
+$('calGrid').addEventListener('click', (e) => {
+const b = e.target.closest('[data-day]'); if (!b) return;
+CAL.detail = !CAL.detail || CAL.sel !== b.dataset.day;
+CAL.sel = b.dataset.day; renderHistory();
+$('calGrid').querySelector(`[data-day="${CAL.sel}"]`)?.focus({ preventScroll: true });
+});
 
 const AGE_HOLD = { under30: 30, '30-44': 30, '45-64': 30, '65+': 60, '60+': 60 };
 const OLDER_AGES = ['45-64', '65+', '60+'];
@@ -4145,7 +4259,7 @@ if (!m) return; BK.notice = m === 'restored' ? 'Your backup was restored. You ca
 })();
 persistCheck();
 if (Platform.isNativeApp()) $('ydWhere').textContent = 'History, your routines, Saved and your settings are kept only in the MeFlex app on this phone. A backup is a file you keep yourself; it never leaves your phone unless you share it.';
-if (BK.notice) setTimeout(() => { if (current === 'setup') return; openSettings('home'); ydMsg(BK.notice); $('yourData').scrollIntoView({ block: 'start' }); $('ydMsg').focus(); }, 0);
+if (BK.notice) setTimeout(() => { if (current === 'setup') return; openSettings('home', 'data'); ydMsg(BK.notice); $('yourData').scrollIntoView({ block: 'start' }); $('ydMsg').focus(); }, 0);
 
 const REM_KEY = 'meflex.reminder';
 const REM_DAYS = [['MO', 'Mon', 'Monday'], ['TU', 'Tue', 'Tuesday'], ['WE', 'Wed', 'Wednesday'], ['TH', 'Thu', 'Thursday'], ['FR', 'Fri', 'Friday'], ['SA', 'Sat', 'Saturday'], ['SU', 'Sun', 'Sunday']];
@@ -4428,7 +4542,7 @@ function leaveSetup(finished) {
 const skipped = finished ? false : (SETUP.from === 'first' ? true : profile.skipped);
 Object.assign(profile, SETUP.draft, { done: true, skipped });
 saveProfile();
-if (SETUP.from === 'settings') { renderSettings(); show('settings'); } else { renderHome(); show('home'); }
+if (SETUP.from === 'settings') openSettings('settings', 'setup'); else { renderHome(); show('home'); }
 }
 $('setupNext').onclick = () => { if (SETUP.i >= SETUP_QS.length) return leaveSetup(true); SETUP.i++; renderSetup(); $('setup').querySelector('.scroll').scrollTop = 0; $('setupQ').focus({ preventScroll: true }); };
 $('setupBack').onclick = () => { if (SETUP.i > 0) { SETUP.i--; renderSetup(); $('setupQ').focus({ preventScroll: true }); } };
