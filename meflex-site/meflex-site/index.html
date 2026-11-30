@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="meflex-sw" content="sw.js">
-<meta name="meflex-version" content="99c2b5f2e4e1">
+<meta name="meflex-version" content="6086f794414a">
 <meta name="meflex-voice" content="voice/">
 <title>MeFlex</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -496,11 +496,31 @@ html, body, button, a, input, label, select, textarea, summary { touch-action: m
 #info .isec > h3 + .isub { margin-top: 0; }
 #info ul.caution { color: var(--ink); }
 #info ul.caution li::marker { color: var(--ink); }
+#infoSpeed { align-self: center; min-height: var(--tap); padding-inline: 16px; }
+#infoMistakes { display: flex; align-items: center; justify-content: space-between; min-height: var(--tap); margin-top: var(--sp3); padding: 8px 14px; }
+#infoMistakes svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+#mistakes { overflow-y: auto; }
+#mistakesName { margin: 8px 0 0; color: var(--muted); font-size: var(--fs-body); }
+#mistakesCues { margin: var(--sp5) 0 0; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+#mistakesCues div { padding: 16px; }
+#mistakesCues div + div { border-top: 1px solid var(--line); }
+#mistakesCues dt { color: var(--ink); font-weight: 600; }
+#mistakesCues dd { margin: 4px 0 0; color: var(--muted); }
 .pnote { margin: 0 0 var(--sp3); padding: 10px 14px; border-radius: var(--r-note); background: var(--raised); color: var(--ink); font-size: var(--fs-small); }
 #rList .swapbtn { flex: none; margin-left: -6px; color: var(--muted); }
 #rList .swapbtn svg { width: 20px; height: 20px; }
 #rList .swapbtn:focus-visible { outline-offset: -3px; }
-#rList li { gap: var(--sp2); }
+#rList > li { display: block; position: relative; touch-action: pan-y; --actions-width: min(66%, 10.5em); }
+#rList .rline { display: flex; align-items: center; gap: var(--sp2); min-height: 58px; }
+#rList .actions-open .rline { width: calc(100% - var(--actions-width)); padding-right: var(--sp2); }
+#rList .actions-open :is(.stepper, .swapbtn), .ts-big #rList .actions-open .thumb { display: none; }
+#rList .actions-open .thumb { width: 44px; height: 44px; }
+#rList .actions-open .n, #rList .ractions button { overflow-wrap: anywhere; }
+#rList .ractions { position: absolute; inset: 0 0 0 auto; width: var(--actions-width); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 4px; }
+#rList .ractions button { min-height: var(--tap); border-radius: 999px; border: 1px solid var(--line); font-size: var(--fs-small); font-weight: 600; }
+#rList .ractions [data-rswap] { background: var(--cream); color: var(--bg); }
+#rList .ractions button:disabled { opacity: .55; }
+#rList .ractions button:focus-visible { outline-offset: -3px; }
 #rList .stepper output { width: 36px; }
 .swappanel { max-height: 88vh; max-height: 88dvh; overflow-y: auto; }
 .swappanel .rows .row { min-height: 64px; }
@@ -702,7 +722,7 @@ margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inl
 .ts-big .excs .chip { height: auto; min-height: var(--tap); padding-top: 6px; padding-bottom: 6px; }
 .ts-big .stepper output, .ts-big #rList .stepper output { width: auto; min-width: 36px; white-space: nowrap; }
 .ts-big .vol output { width: auto; min-width: 42px; white-space: nowrap; }
-.ts-big #rList li { flex-wrap: wrap; row-gap: 4px; }
+.ts-big #rList .rline { flex-wrap: wrap; row-gap: 4px; }
 .ts-big #rList .label.link { flex: 1 1 calc(100% - 72px); min-width: 0; }
 .ts-big #rList .stepper { margin-left: auto; }
 </style>
@@ -1104,17 +1124,26 @@ body { position: fixed; top: 0; left: 0; right: 0; height: 100%; height: 100dvh;
 <section class="screen" id="info" hidden>
   <div class="bar"><button class="icon" id="infoBack" aria-label="Back"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="mid">How to</div><span></span></div>
   <div class="infohero" id="infoHero" hidden><div class="heroart" id="infoHeroArt"></div><button class="showbadge" id="infoShowMe" hidden><span class="sb"><svg class="i-play" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5.5l11 6.5-11 6.5z"/></svg><svg class="i-stop" aria-hidden="true" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/></svg><svg class="i-replay" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 1-6.6 4.7l1.9.6A5 5 0 1 0 12 7v3L7.5 6 12 2z"/></svg></span></button></div>
+  <button class="ghost" id="infoSpeed" type="button" hidden>Speed 1×</button>
   <p class="infotip" id="infoTip" hidden>Tip: during a workout, tap the picture to watch the move.</p>
   <div class="head"><div class="mini" id="infoArt"></div><div><h1 id="infoName"></h1><div class="focus" id="infoFocus"></div></div></div>
   <div class="tags" id="infoTags"></div>
   <p class="youthnote" id="infoYouth" hidden>It should feel a little tight, never painful. Stop if anything hurts. Ask a coach or doctor.</p>
   <p class="pnote" id="infoPersonal" data-private hidden></p>
+  <button class="ghost" id="infoMistakes" type="button">Common mistakes <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   <section class="isec" aria-labelledby="h-instructions"><h3 id="h-instructions">Instructions</h3>
     <h4 class="isub">Steps</h4><ol id="infoSteps"></ol>
     <h4 class="isub" id="tipsHead">Tips</h4><ul id="infoTips"></ul></section>
   <section class="isec" id="sec-caution" aria-labelledby="h-caution" hidden><h3 id="h-caution">Caution</h3><ul class="caution" id="info-caution"></ul></section>
   <section class="isec" id="sec-modifications" aria-labelledby="h-modifications" hidden><h3 id="h-modifications">Modifications</h3><ul id="info-modifications"></ul></section>
   <section class="isec" id="sec-benefits" aria-labelledby="h-benefits" hidden><h3 id="h-benefits">Benefits</h3><ul id="info-benefits"></ul></section>
+</section>
+
+<section class="screen" id="mistakes" aria-labelledby="mistakesTitle" hidden>
+  <div class="bar"><button class="icon" id="mistakesBack" type="button" aria-label="Back"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+  <h1 class="title" id="mistakesTitle">Common mistakes</h1>
+  <p id="mistakesName"></p>
+  <dl id="mistakesCues"></dl>
 </section>
 
 <div class="sheet" id="soundSheet" hidden>
@@ -1659,6 +1688,78 @@ steps:['Kneel on one knee, the other foot flat in front.','Tuck your tailbone un
 tips:['Pad the knee.','Skating keeps the hips bent for a long time; this opens them back up.']},
 ];
 
+const STRETCH_MISTAKES ={
+lunge:[
+['Front knee drifting','Stack your knee over your ankle.'],
+['Arching your back','Lift your chest and tuck your tailbone.'],
+],
+butterfly:[['Pushing your knees down','Let your knees drop on their own.']],
+pigeon:[['Rolling onto one hip','Keep your hips facing the mat.']],
+figure4:[['Lifting your head','Rest your head and shoulders on the mat.']],
+frog:[['Feet closer than knees','Line your ankles up with your knees.']],
+child:[['Hips moving forward','Sit your hips back toward your heels.']],
+catcow:[['Locking your elbows','Keep your arms straight with soft elbows.']],
+fold:[['Rounding to reach farther','Hinge at your hips and keep your back long.']],
+quad:[['Knees drifting apart','Keep your knees beside each other.']],
+calf:[['Back heel lifting','Press your back heel down.']],
+necktilt:[['Turning your head','Keep your face pointing forward.']],
+levator:[['Pulling on your head','Let your hand rest lightly.']],
+chintuck:[['Nodding down','Slide your chin straight back with eyes level.']],
+crossbody:[['Shrugging your shoulder','Keep your shoulder away from your ear.']],
+doorway:[['Elbows too high','Keep your elbows at or below shoulder height.']],
+twist:[['Lifting one shoulder','Let both shoulders rest on the mat.']],
+kneeschest:[['Lifting your lower back','Let your back settle into the mat.']],
+cobra:[['Straightening your arms','Keep elbows bent and close to your sides.']],
+sidebend:[['Turning your hips','Keep your hips level and facing forward.']],
+neckturn:[['Tipping your chin','Keep your chin level as you turn.']],
+thread:[['Hips shifting back','Keep your hips over your knees.']],
+puppy:[['Hips following your hands','Keep your hips above your knees.']],
+downdog:[['Rounding your back','Bend your knees to keep your back long.']],
+standfold:[['Locking your knees','Keep your knees soft as you fold.']],
+halfsplit:[['Rounding toward your toes','Hinge forward with a long back.']],
+lizard:[['Forcing your forearms down','Stay on your hands if needed.']],
+happybaby:[['Tailbone lifting','Let your tailbone rest on the mat.']],
+lyingham:[['Lifting your shoulders','Keep your head and shoulders down.']],
+sidequad:[['Rolling onto your back','Stay on your side as your heel moves back.']],
+couch:[['Rushing upright','Start leaning forward and lift your chest slowly.']],
+seatedtwist:[['Lifting one hip','Keep both sit bones down as you turn.']],
+sphinx:[['Elbows splaying out','Place your elbows under your shoulders.']],
+chestclasp:[['Tipping your chin up','Keep your chin level as your hands lift.']],
+chairfig4:[['Rounding as you lean','Sit tall and hinge slightly at the hips.']],
+chairham:[['Toes dropping forward','Rest your heel down with toes up.']],
+bandham:[['Lifting your other leg','Keep your other leg long on the floor.']],
+bandadd:[['Opposite hip lifting','Keep that hip on the mat as your leg opens.']],
+passthrough:[['Bending your elbows','Widen your grip on the band.']],
+bandcross:[['Rolling your shoulders','Keep both shoulders down as your leg crosses.']],
+bandquad:[['Lifting one hip','Keep both hips against the mat.']],
+bandcalf:[['Bending your knee','Keep that leg straight as you draw your toes back.']],
+bandchest:[['Lifting your ribs','Keep your ribs down and chin level.']],
+bandlat:[['Locking your elbow','Keep the arm long with a soft elbow.']],
+goblet:[['Heels lifting','Keep your heels supported as you squat.']],
+pullover:[['Arching off the floor','Keep your lower back against the floor.']],
+calfdrop:[['Dropping the heel quickly','Hold the rail and lower your heel slowly.']],
+dbfly:[['Locking your elbows','Keep a slight bend as your arms open.']],
+cossack:[['Bending both knees','Keep the other leg straight, toes up.']],
+suitcase:[['Leaning forward','Bend straight to the side.']],
+rdlhold:[['Rounding your back','Push your hips back and keep your back flat.']],
+legswing:[['Leaning back as you swing','Stand tall and swing from your hip.']],
+sideswing:[['Turning your hips','Keep your hips facing the wall.']],
+gate:[['Rushing the circle','Move your knee around slowly.']],
+walklunge:[['Stepping while turned','Bring your chest back to centre before stepping.']],
+lateral:[['Heels lifting','Keep both heels down as you shift.']],
+skatestance:[['Standing up between steps','Keep your knees bent as you switch feet.']],
+highknees:[['Leaning back','Stand tall as each knee comes up.']],
+buttkicks:[['Knees swinging forward','Point your knees down as your heels lift.']],
+armcircles:[['Shrugging your shoulders','Keep your shoulders down as your arms circle.']],
+torsotwist:[['Turning your hips with your chest','Keep your hips mostly facing forward.']],
+anklerock:[['Heel lifting off the floor','Keep your heel down as your knee moves.']],
+inchworm:[['Hips dipping in the plank','Keep your hips level as you walk out.']],
+groinhold:[['Bouncing in the hold','Shift to one side and hold still.']],
+ankledf:[['Front heel lifting','Keep your front heel down as your knee bends.']],
+postwall:[['Pushing your head back','Rest your head lightly against the wall.']],
+hiplunge:[['Arching as you shift','Tuck your tailbone and shift forward a little.']],
+};
+
 const KID_STEPS ={
 legswing:['Hold the wall with one hand.','Swing your outside leg forward and back.','Swing a bit bigger each time.'],
 sideswing:['Face the wall and hold it.','Swing one leg across, then out to the side.'],
@@ -2119,11 +2220,16 @@ const loopFor =(id)=>{const k = picFor(id);return k && PICS[k].loop ? k:null;};
 const picMotion =(id)=> !!(PICS[id]&& PICS[id].loop)&& !reduceMotion();
 const loopSrc =(k)=> `${PIC_BASE}${k}-loop.mp4?v=${PICS[k].loop}`;
 const SHOWME ={video:null,url:null,btn:null,holder:null};
-function showMeOffline(btn,id,still){
+function showMeOffline(btn,id,still,unavailable =()=>{}){
 const k = loopFor(id);if(!k || navigator.onLine !== false)return;
-Platform.cached(loopSrc(k)).then(ok =>{if(!ok && still())btn.hidden = true;});
+Platform.cached(loopSrc(k)).then(ok =>{
+if(!ok && !navigator.onLine && still()){btn.hidden = true;unavailable();}
+});
 }
-window.addEventListener('online',()=>{if(!$('player').hidden && STEPS[P.i])$('showMe').hidden = !loopFor(STEPS[P.i].s.id);});
+window.addEventListener('online',()=>{
+if(!$('player').hidden && STEPS[P.i])$('showMe').hidden = !loopFor(STEPS[P.i].s.id);
+if(INFO_LOOP)$('infoShowMe').hidden = $('infoSpeed').hidden = false;
+});
 function showMeLabel(btn,on){
 const n = btn.dataset.sname || '';btn.classList.toggle('on',on);btn.removeAttribute('aria-pressed');
 btn.setAttribute('aria-label',(on ? 'Stop demo':btn.classList.contains('replay')? 'Replay demo':'Play demo')+(n ? ', ' + n:''));
@@ -2138,10 +2244,11 @@ if(url)Platform.loopFree(url);
 if(btn === $('infoShowMe'))btn.classList.add('replay');
 if(btn)showMeLabel(btn,false);
 }
-async function showMeStart(btn,holder,key,mirror,once = false){
+async function showMeStart(btn,holder,key,mirror,once = false,rate = 1){
 showMeStop();SHOWME.btn = btn;SHOWME.holder = holder;showMeLabel(btn,true);
 const v = document.createElement('video');v.className = 'loopvid' +(mirror ? ' mirror':'');v.muted = true;v.defaultMuted = true;v.playsInline = true;
 v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.loop = !once && !reduceMotion();
+v.defaultPlaybackRate = v.playbackRate = rate;
 v.onended =()=>{if(SHOWME.video === v)showMeStop();};v.onerror =()=>{if(SHOWME.video === v)showMeStop();};
 SHOWME.video = v;holder.appendChild(v);
 try{const u = await Platform.loop(loopSrc(key));if(SHOWME.video !== v){Platform.loopFree(u);return;}
@@ -2177,16 +2284,17 @@ const routineSecs =(r)=> secsOf(itemsOf(r));
 const QUICK_S = 240;
 const isQuick =(r)=> routineSecs(r)<= QUICK_S;
 
-const SCREENS =['home','explore','list','library','history','saved','settings','routine','player','info','done','setup','hockey','builder','ladder','series','plus'];
+const SCREENS =['home','explore','list','library','history','saved','settings','routine','player','info','mistakes','done','setup','hockey','builder','ladder','series','plus'];
 const TABBED ={home:'home',explore:'explore',list:'explore',hockey:'explore',ladder:'explore',series:'explore',library:'library',history:'history',saved:'library'};
 let current = 'home';
 function show(id){
 if(id !== current)showMeStop();
+if(current === 'routine' && id !== current)showRoutineActions(null);
 SCREENS.forEach(s =>{$(s).hidden = s !== id;});
 current = id;
 $('tabbar').hidden = !TABBED[id]&& id !== 'settings';
 try{updateNotice();}catch(e){}
-Analytics.quiet(!!(cur && cur.r.youth &&(['routine','player','done'].includes(id)||(id === 'info' &&['routine','player'].includes(infoFrom)))));
+Analytics.quiet(!!(cur && cur.r.youth &&(['routine','player','done'].includes(id)||(['info','mistakes'].includes(id)&&['routine','player'].includes(infoFrom)))));
 requestAnimationFrame(()=> placeBubble(currentTabButton()));
 document.querySelectorAll('#tabbar button').forEach(b => b.setAttribute('aria-current',b.dataset.tab === TABBED[id]? 'page':'false'));
 const a = document.activeElement;if(!a || a === document.body || a.closest('[hidden]')){const scr = $(id),h = scr &&(scr.querySelector('h1')|| scr.querySelector('h2'));
@@ -2595,7 +2703,7 @@ const SWAP_ICON = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8h14l
 function renderRoutineList(){
 const plan = cur.plan;
 const note =(it)=> it.swappedFrom ? `Instead of ${esc(it.swappedFrom.name)}`:!plan ? '':plan.from[it.st.id]=== 'added' ? 'Added for your focus':plan.from[it.st.id]? `Instead of ${esc(BY_ID[plan.from[it.st.id]].name)}`:'';
-$('rList').innerHTML = cur.items.map((it,i)=> `<li>
+$('rList').innerHTML = cur.items.map((it,i)=> `<li><div class="rline">
     <span class="thumb" aria-hidden="true">${art(it.st,false)}</span>
     <button class="label link" data-stretch="${it.st.id}"><span class="n">${esc(it.st.name)}</span>${it.st.sides || note(it)? `<span class="sub">${[it.st.sides && 'Each side',note(it)].filter(Boolean).join(', ')}</span>`:''}</button>
     <span class="stepper" role="group" aria-label="${esc(it.st.name)} time">
@@ -2603,7 +2711,11 @@ $('rList').innerHTML = cur.items.map((it,i)=> `<li>
       <output id="secs-${i}" aria-live="polite"></output>
       <button data-i="${i}" data-d="1" aria-label="Longer">${PLUS}</button>
     </span>
-    <button class="icon swapbtn" data-swap="${i}" aria-label="Swap stretch, ${esc(it.st.name)}" aria-haspopup="dialog">${SWAP_ICON}</button></li>`).join('');
+    <button class="icon swapbtn" data-swap="${i}" aria-label="Swap stretch, ${esc(it.st.name)}" aria-haspopup="dialog">${SWAP_ICON}</button>
+    </div><div class="ractions" hidden>
+      <button data-rswap="${i}" type="button" aria-label="Swap, ${esc(it.st.name)}" aria-haspopup="dialog">Swap</button>
+      <button data-rremove="${i}" type="button" aria-label="Remove, ${esc(it.st.name)}"${cur.items.length === 1 ? ' disabled':''}>Remove</button>
+    </div></li>`).join('');
 $('rEdited').hidden = !cur.edited;$('rSaveCopy').hidden = !cur.edited || !!cur.r.custom || !!cur.r.youth;
 }
 function renderRoutine(){
@@ -2641,7 +2753,7 @@ return STRETCHES.map((c,k)=>({c,k,shared:c.areas.filter(a => old.areas.includes(
 }
 let swapIndex = -1,swapCtx = 'routine';
 const swapItems =()=> swapCtx === 'builder' ? B.ids.map(id =>({st:BY_ID[id]})):cur.items;
-const swapBtn =(i)=> swapCtx === 'builder' ? $('bList').querySelector(`[data-bswap="${i}"]`):$('rList').querySelector(`[data-swap="${i}"]`);
+const swapBtn =(i)=> swapCtx === 'builder' ? $('bList').querySelector(`[data-bswap="${i}"]`):$('rList').querySelector(`.swapbtn[data-swap="${i}"]`);
 function openSwap(i,ctx = 'routine'){
 swapCtx = ctx;swapIndex = i;const it = swapItems()[i];
 $('swapTitle').textContent = 'Swap ' + it.st.name;
@@ -2653,7 +2765,11 @@ $('swapRemove').disabled = last;$('swapRemove').setAttribute('aria-label','Remov
 $('swapSheet').hidden = false;$('swapSheet').querySelector('.panel').scrollTop = 0;$('swapCancel').focus();
 }
 const closeSwap =()=>{$('swapSheet').hidden = true;syncSheetInert();const b = swapBtn(swapIndex);if(b)b.focus();swapIndex = -1;};
-$('rList').addEventListener('click',(e)=>{const b = e.target.closest('[data-swap]');if(b)openSwap(+b.dataset.swap);});
+$('rList').addEventListener('click',(e)=>{
+const swap = e.target.closest('[data-swap], [data-rswap]'),remove = e.target.closest('[data-rremove]');
+if(swap){showRoutineActions(null);openSwap(+(swap.dataset.swap ?? swap.dataset.rswap));}
+if(remove)removeRoutineStretch(+remove.dataset.rremove);
+});
 $('swapList').addEventListener('click',(e)=>{
 const b = e.target.closest('[data-swapto]');if(!b || swapIndex < 0)return;
 if(swapCtx === 'builder'){const i = swapIndex,oldId = B.ids[i],nid = b.dataset.swapto;B.ids[i]= nid;if(B.times[oldId])B.times[nid]= B.times[oldId];
@@ -2661,15 +2777,66 @@ closeSwap();renderBuilder();bMsg(`Swapped ${BY_ID[oldId].name} for ${BY_ID[nid].
 const old = cur.items[swapIndex],st = BY_ID[b.dataset.swapto];
 cur.items[swapIndex]={st,def:old.def,secs:old.def,swappedFrom:old.swappedFrom || old.st};
 cur.edited = true;const i = swapIndex;closeSwap();renderRoutineList();renderRoutine();
-const nb = $('rList').querySelector(`[data-swap="${i}"]`);if(nb)nb.focus();
+swapBtn(i)?.focus();
 });
 $('swapRemove').onclick =()=>{
 if(swapIndex >= 0 && swapCtx === 'builder'){const i = swapIndex,st = BY_ID[B.ids[i]];B.ids.splice(i,1);$('swapSheet').hidden = true;syncSheetInert();swapIndex = -1;renderBuilder();bMsg(`Removed ${st.name}.`);
 const nb = $('bList').querySelector('[data-bswap]');(nb || $('bSearch')).focus();return;}
-if(swapIndex < 0 || cur.items.length <= 1)return;
-cur.items.splice(swapIndex,1);cur.edited = true;$('swapSheet').hidden = true;syncSheetInert();swapIndex = -1;renderRoutineList();renderRoutine();
-const nb = $('rList').querySelector('[data-swap]');if(nb)nb.focus();
+removeRoutineStretch(swapIndex);
 };
+function removeRoutineStretch(i){
+if(!cur?.items[i]|| cur.items.length <= 1)return;
+cur.items.splice(i,1);cur.edited = true;
+if(!$('swapSheet').hidden)closeSwap();
+renderRoutineList();renderRoutine();
+$('rList').querySelector(`[data-swap="${Math.min(i,cur.items.length - 1)}"]`)?.focus();
+}
+
+function showRoutineActions(row){
+const old = $('rList').querySelector('.actions-open');
+if(old === row)return;
+if(old){
+old.classList.remove('actions-open');
+old.querySelector('.rline').inert = false;
+if(old.querySelector('.ractions').contains(document.activeElement))old.querySelector('.swapbtn').focus({preventScroll:true});
+old.querySelector('.ractions').hidden = true;
+}
+if(row){
+row.classList.add('actions-open');
+row.querySelector('.ractions').hidden = false;
+if(row.querySelector('.rline').contains(document.activeElement))row.querySelector('.ractions button').focus({preventScroll:true});
+row.querySelector('.rline').inert = true;
+}
+}
+let routineSwipe = null,blockSwipeClick = false;
+document.addEventListener('pointerdown',(e)=>{
+if(current !== 'routine' || !e.isPrimary || e.button !== 0)return;
+blockSwipeClick = false;
+const row = e.target.closest('#rList > li');
+if(!row?.classList.contains('actions-open'))showRoutineActions(null);
+const action = e.target.closest('.ractions button');
+routineSwipe = row && !e.target.closest('.stepper')&&(!action || e.pointerType === 'touch')
+?{row,action,id:e.pointerId,x:e.clientX,y:e.clientY}:null;
+},true);
+document.addEventListener('pointercancel',(e)=>{if(routineSwipe?.id === e.pointerId)routineSwipe = null;});
+document.addEventListener('pointerup',(e)=>{
+if(routineSwipe?.id !== e.pointerId)return;
+const{row,action,x,y}= routineSwipe;routineSwipe = null;
+if(current !== 'routine' || !row.isConnected)return;
+const dx = e.clientX - x,dy = e.clientY - y;
+if(action && Math.hypot(dx,dy)< 12){
+blockSwipeClick = true;action.click();return;
+}
+if(Math.abs(dx)< 44 || Math.abs(dx)< 1.4 * Math.abs(dy))return;
+blockSwipeClick = true;
+showRoutineActions(dx < 0 ? row:null);
+});
+$('rList').addEventListener('click',(e)=>{
+if(!blockSwipeClick || !e.detail)return;
+e.stopPropagation();e.preventDefault();
+blockSwipeClick = false;
+},true);
+document.addEventListener('keydown',(e)=>{if(e.key === 'Escape' && $('swapSheet').hidden)showRoutineActions(null);});
 $('swapCancel').onclick = closeSwap;
 $('swapSheet').addEventListener('click',(e)=>{if(e.target === $('swapSheet'))closeSwap();});
 document.addEventListener('keydown',(e)=>{if(e.key === 'Escape' && !$('swapSheet').hidden)closeSwap();});
@@ -3333,14 +3500,20 @@ infoFrom = from;resumeAfterInfo = fromPlayer && P.running;
 if(fromPlayer)setRunning(false);
 $('infoArt').innerHTML = art(st,mirror,false,96);
 {const lk = loopFor(st.id),b = $('infoShowMe');
-INFO_LOOP = lk ?{key:lk}:null;$('infoHero').hidden = !lk;$('infoTip').hidden = !lk;$('info').classList.toggle('has-hero',!!lk);
-$('infoHeroArt').innerHTML = lk ? art(st,mirror,false,280):'';b.hidden = !lk;b.classList.remove('replay','on');
-if(lk){b.dataset.sname = st.name;showMeLabel(b,false);showMeOffline(b,st.id,()=> INFO_LOOP && INFO_LOOP.key === lk);infoAutoplay(lk);}}
+INFO_LOOP = lk ?{key:lk,rate:1}:null;$('infoHero').hidden = !lk;$('infoTip').hidden = !lk;$('info').classList.toggle('has-hero',!!lk);
+$('infoHeroArt').innerHTML = lk ? art(st,mirror,false,280):'';b.hidden = $('infoSpeed').hidden = !lk;b.classList.remove('replay','on');
+if(lk){
+$('infoSpeed').textContent = 'Speed 1×';b.dataset.sname = st.name;showMeLabel(b,false);
+showMeOffline(b,st.id,()=> INFO_LOOP?.key === lk,()=>{$('infoSpeed').hidden = true;});
+infoAutoplay(lk);
+}}
 $('infoName').textContent = st.name;
 $('infoFocus').textContent = st.focus;
 const kid = cur && cur.r.youth &&['routine','player'].includes(from)&& st.kidSteps;
 $('infoTags').innerHTML =[KINDS[st.kind],LEVELS[st.level],POSITIONS[st.pos],st.dynamic && 'Keep moving',st.sides && 'Each side',st.balance && 'Needs balance',st.overhead && 'Arms overhead'].filter(Boolean).map(t => t === LEVELS[st.level]? `<span class="lv ${st.level}">${t}</span>`:`<span>${t}</span>`).join('');
 $('infoSteps').innerHTML =(kid || st.steps).map(t => `<li><span>${esc(t)}</span></li>`).join('');
+$('mistakesName').textContent = st.name;
+$('mistakesCues').innerHTML = STRETCH_MISTAKES[st.id].map(([mistake,cue])=> `<div><dt>${esc(mistake)}</dt><dd>${esc(cue)}</dd></div>`).join('');
 const tips = kid ?[YOUTH_NOTE]:st.tips.filter(t => t !== SAFETY);
 $('infoTips').innerHTML = tips.map(t => `<li>${esc(t)}</li>`).join('');$('tipsHead').hidden = !tips.length;
 $('infoYouth').hidden = !kid;
@@ -3351,14 +3524,21 @@ show('info');$('info').scrollTop = 0;
 $('infoBtn').onclick =()=>{const s = STEPS[P.i];openInfo(s.s,s.mirror,'player',true);};
 let INFO_LOOP = null;
 function infoDemo(){const im = $('infoHeroArt').querySelector('img.pic');if(!INFO_LOOP || !im || $('infoShowMe').hidden)return;
-showMeStart($('infoShowMe'),im.parentNode,INFO_LOOP.key,im.classList.contains('mirror'),true);}
+showMeStart($('infoShowMe'),im.parentNode,INFO_LOOP.key,im.classList.contains('mirror'),true,INFO_LOOP.rate);}
 function infoAutoplay(key){if(reduceMotion())return;
 setTimeout(()=>{if(current === 'info' && INFO_LOOP && INFO_LOOP.key === key && !SHOWME.video)infoDemo();},450);}
 $('infoShowMe').onclick =()=>{if(SHOWME.btn === $('infoShowMe'))return showMeStop();infoDemo();};
+$('infoSpeed').onclick =()=>{
+const rate = INFO_LOOP.rate === 1 ? 0.5:1;
+INFO_LOOP.rate = rate;$('infoSpeed').textContent = `Speed ${rate}×`;
+if(SHOWME.btn === $('infoShowMe')&& SHOWME.video)SHOWME.video.defaultPlaybackRate = SHOWME.video.playbackRate = rate;
+};
 $('infoHero').addEventListener('click',(e)=>{if(!e.target.closest('#infoShowMe')&& e.target.closest('.heroart'))$('infoShowMe').click();});
 document.querySelector('#player .stage').addEventListener('click',(e)=>{if(!e.target.closest('#showMe')&& e.target.closest('.art')&& !$('showMe').hidden)$('showMe').click();});
 $('showMe').onclick =()=>{if(SHOWME.btn === $('showMe'))return showMeStop();const st = STEPS[P.i],k = st && loopFor(st.s.id),im = $('art').querySelector('img.pic');if(!k || !im)return;showMeStart($('showMe'),im.parentNode,k,im.classList.contains('mirror'));};
 $('infoBack').onclick =()=>{show(infoFrom);if(infoFrom === 'player' && resumeAfterInfo)setRunning(true);};
+$('infoMistakes').onclick =()=>{show('mistakes');$('mistakes').scrollTop = 0;};
+$('mistakesBack').onclick =()=>{show('info');$('infoMistakes').focus({preventScroll:true});};
 
 const sheet = $('soundSheet');
 function syncSheet(){['chime','tick','voice','coach'].forEach(k =>{$('opt-' + k).checked = !!prefs[k]&&(k !== 'coach' || Platform.voice.supported());});
@@ -3403,7 +3583,7 @@ if(current === 'home' && HOME_DAY !== new Date().toDateString())renderHome();
 window.addEventListener('pagehide',()=> Sound.stopAll());
 let leftMidRoutine = false;
 const onLeave =()=>{
-if(leftMidRoutine || !(current === 'player' ||(current === 'info' && infoFrom === 'player')))return;
+if(leftMidRoutine || !(current === 'player' ||(['info','mistakes'].includes(current)&& infoFrom === 'player')))return;
 leftMidRoutine = true;trackAbandon({transport:'sendBeacon',send_instantly:true});
 };
 window.addEventListener('beforeunload',onLeave,true);
