@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="meflex-sw" content="sw.js">
-<meta name="meflex-version" content="da8c55ddcc2b">
+<meta name="meflex-version" content="99c2b5f2e4e1">
 <meta name="meflex-voice" content="voice/">
 <title>MeFlex</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1230,6 +1230,7 @@ body { position: fixed; top: 0; left: 0; right: 0; height: 100%; height: 100dvh;
     <div class="remrow"><input type="time" id="doneRemTime" value="08:00" aria-label="Time" aria-describedby="doneRemQ"><button type="button" class="ghost" id="doneRemSet">Set</button><button type="button" class="ghost" id="doneRemNo">Not now</button></div>
     <p class="note" id="doneRemMsg" aria-live="polite"></p>
   </div>
+  <button class="ghost" id="doneInvite" type="button" hidden>Invite a teammate</button>
   <div class="donebar"><button class="ghost" id="doneShare" hidden>Share</button><button class="cta" id="doneBtn">Done</button></div>
   </div>
 </section>
@@ -1329,6 +1330,16 @@ async cancel(){const L = plug('LocalNotifications');if(!L)return false;try{await
 };
 return{
 storage,session:wrap('sessionStorage'),voice,textScale,isNativeApp,isWebAddress,reminders,
+canShareLink:()=> typeof plug('Share')?.share === 'function' || typeof navigator.share === 'function',
+async shareLink(url){
+const S = plug('Share');
+try{
+const data ={title:'MeFlex',text:'Stretch with me on MeFlex.',url};
+if(typeof S?.share === 'function')await S.share(data);
+else await navigator.share(data);
+return true;
+}catch(e){return false;}
+},
 haptic:(kind)=>{const H = plug('Haptics');if(!H)return false;try{Promise.resolve(H.impact({style:kind === 'finish' ? 'MEDIUM':'LIGHT'})).catch(()=>{});return true;}catch(e){return false;}},
 async clearFiles(){const F = plug('Filesystem');if(!F)return true;
 try{const{files}= await F.readdir({path:'',directory:'CACHE'});await Promise.all((files ||[]).map(f => typeof f === 'string' ? f:f.name).filter(n => /^meflex-(backup-[\w-]+\.json|reminder\.ics)$/.test(n)).map(n => F.deleteFile({path:n,directory:'CACHE'}).catch(()=>{})));return true;}catch(e){return false;}},
@@ -3228,7 +3239,32 @@ const first = saved && h.length === 1,left = Math.max(0,goal - w.doneDays);
 $('doneToGo').hidden = !(first && left > 0);$('doneToGo').textContent = $('doneToGo').hidden ? '':`${left} to go this week`;
 SHARE_CARD = { minutes: fmtTotal(Math.min(P.active / 1000, secsOf(its))), areas: [...new Set(its.flatMap(it => it.st.areas))].slice(0, 3).map(a => (AREAS.find(x => x.id === a) || { name: a }).name).join(', '), streak: s.current };
 $('doneShare').hidden = !(saved && navigator.share && navigator.canShare);
+$('doneInvite').hidden = !(Platform.canShareLink()&& inviteLink());
 }
+const INVITE_KEY = 'meflex.inviteCode';
+const validInvite = code => typeof code === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/.test(code);
+function inviteCode(){
+const code = Platform.storage.get(INVITE_KEY);
+return validInvite(code)? code:null;
+}
+function rememberInvite(){
+if(inviteCode())return;
+const codes = new URLSearchParams(location.search).getAll('c');
+if(codes.length === 1 && validInvite(codes[0]))Platform.storage.set(INVITE_KEY,codes[0]);
+}
+if(Platform.isNativeApp())Platform.mirrorReady.then(reloading =>{if(!reloading)rememberInvite();});
+else rememberInvite();
+
+function inviteLink(){
+const address = Platform.isNativeApp()? document.querySelector('meta[name="meflex-share-url"]')?.content
+:Platform.isWebAddress()? location.origin + location.pathname:'';
+if(!address)return '';
+const link = new URL(address);
+const code = inviteCode();
+if(code)link.searchParams.set('c',code);
+return link.href;
+}
+$('doneInvite').onclick =()=>{if(!$('doneInvite').hidden)Platform.shareLink(inviteLink());};
 let SHARE_CARD = null;
 function shareImage(c){
 const cv = document.createElement('canvas');cv.width = 1080;cv.height = 1350;const g = cv.getContext('2d'),st = getComputedStyle(document.documentElement),col =(v)=> st.getPropertyValue(v).trim()|| '#000';
