@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="meflex-sw" content="sw.js">
-<meta name="meflex-version" content="c097034f237b">
+<meta name="meflex-version" content="6180b660fe60">
 <meta name="meflex-voice" content="voice/">
 <title>MeFlex</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -547,13 +547,13 @@ body{position:fixed;top:0;left:0;right:0;height:100%;height:100dvh;margin:0;}[hi
     <p class="note" id="fbNote" data-safety aria-live="polite"></p>
   </div>
   <div class="doneask" id="doneRem" data-private hidden>
-    <b id="doneRemQ">Remind me?</b>
-    <div class="remrow"><input type="time" id="doneRemTime" value="08:00" aria-label="Time" aria-describedby="doneRemQ"><button type="button" class="ghost" id="doneRemSet">Set</button><button type="button" class="ghost iconbtn" id="doneRemNo" aria-label="Not now"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <b id="doneRemQ" class="sr">Remind me?</b>
+    <div class="remrow"><input type="time" id="doneRemTime" value="08:00" aria-label="Time" aria-describedby="doneRemQ"><button type="button" class="ghost" id="doneRemSet">Remind me</button><button type="button" class="ghost iconbtn" id="doneRemNo" aria-label="Not now"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="note" id="doneRemMsg" aria-live="polite"></p>
   </div>
   <button class="ghost" id="doneNext" type="button" hidden></button>
   <button class="ghost" id="doneInvite" type="button" hidden>Invite a teammate</button>
-  <div class="donebar"><button class="ghost" id="doneShare" hidden>Share</button><button class="cta" id="doneBtn">Done</button><button class="ghost" id="doneRepeat" hidden>Repeat routine</button></div>
+  <div class="donebar"><button class="ghost" id="doneShare" hidden>Share</button><button class="cta" id="doneBtn">Done</button><button class="ghost" id="doneRepeat" aria-label="Repeat routine" hidden>Repeat</button></div>
   </div>
 </section>
 
@@ -2727,7 +2727,7 @@ $('doneCount').textContent=`${done} of ${total}`;
 const its=cur?cur.items:[];
 $('doneAreas').textContent=String(new Set(its.filter((it,ix)=>P.held.has(ix)).flatMap(it=>it.st.areas)).size||new Set(its.flatMap(it=>it.st.areas)).size);
 $('doneWeek').textContent=w.doneDays>goal?String(w.doneDays):`${w.doneDays} of ${goal}`;
-$('doneWeek').nextElementSibling.textContent=w.doneDays>goal?`days this week (goal ${goal})`:'days this week';
+$('doneWeek').nextElementSibling.textContent=w.doneDays>goal?`days this week (goal ${goal})`:'this week';
 $('doneDots').innerHTML=weekDotsHTML(w.days);$('doneDots').setAttribute('aria-label',weekDotsLabel(w.days));
 $('doneStreak').innerHTML=streakTitle(s);$('doneStreakSub').textContent='';
 $('doneFlame').classList.toggle('lit',s.current>0);
