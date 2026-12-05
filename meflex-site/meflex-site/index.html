@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="meflex-sw" content="sw.js">
-<meta name="meflex-version" content="7f64cf086f50">
+<meta name="meflex-version" content="159d0873ad5a">
 <meta name="meflex-voice" content="voice/">
 <title>MeFlex</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -4319,7 +4319,7 @@ syncSheetInert();$('setupQ').focus({preventScroll:true});
 }
 $('splash').addEventListener('click',leaveSplash);
 
-const loadAt=(v)=>{try{if(v)sessionStorage.setItem(LOAD_KEY,v);return+sessionStorage.getItem(LOAD_KEY)||0;}catch(e){return 0;}};
+const loadAt=(v)=>{if(v)Platform.session.set(LOAD_KEY,String(v));return+Platform.session.get(LOAD_KEY)||0;};
 const LOAD_KEY='meflex.loadAt',LOAD_GAP=3e5,LOAD_MS=750;
 function showLoad(){
 const el=$('loadscr');if(!el.hidden||Date.now()-loadAt()<LOAD_GAP)return false;
